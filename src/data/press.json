@@ -1,6 +1,6 @@
 {
-  "updated": "2026-10-03",
-  "count": 85,
+  "updated": "2026-12-10",
+  "count": 87,
   "items": [
     {
       "date": "2013-05-21",
@@ -1077,6 +1077,32 @@
       "project": "new-yorker",
       "confirmed": true,
       "note": "direkt cikk-URL még nincs a projektben"
+    },
+    {
+      "id": "conversation-ngv-2026",
+      "date": "2026-12-10",
+      "outlet": "The Conversation",
+      "lang": "en",
+      "country": "AU",
+      "type": "review",
+      "title": "The new NGV Triennial is a spectacular showcase of art’s big names and rising stars",
+      "author": "Sasha Grishin",
+      "url": "https://theconversation.com/the-new-ngv-triennial-is-a-spectacular-showcase-of-arts-big-names-and-rising-stars-297984",
+      "project": "ngv-triennial",
+      "confirmed": true
+    },
+    {
+      "id": "green-ngv-2026",
+      "date": "2026-12-09",
+      "outlet": "Green Magazine",
+      "lang": "en",
+      "country": "AU",
+      "type": "feature",
+      "title": "NGV Triennial 2026",
+      "url": "https://greenmagazine.com.au/ngv-triennial-2026/",
+      "project": "ngv-triennial",
+      "confirmed": true,
+      "note": "csak képaláírásban szerepel a neve"
     }
   ]
 }

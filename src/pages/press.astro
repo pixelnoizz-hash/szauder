@@ -172,6 +172,10 @@ const spoletoLocal: Entry[] = ['spoletooggi', 'tuttoggi', 'spoletonline']
 // ---------------------------------------------------------------------------
 // 7 · Exhibitions & festivals
 // ---------------------------------------------------------------------------
+const melbourne: Entry[] = [
+  entry('conversation-ngv-2026', { type: false }),
+  entry('green-ngv-2026', { type: false }),
+];
 const istanbul: Entry[] = [
   entry('bone-2026'),
   entry('oggusto', { type: false }),
@@ -331,6 +335,14 @@ const sections = [
     <!-- 7 · Exhibitions & festivals -->
     <section id="exhibitions" class="pp-sec" aria-labelledby="exh-h">
       <h2 id="exh-h" class="rv">Exhibitions &amp; festivals</h2>
+
+      <div class="pp-sub-block rv">
+        <h3 class="pp-sub">Melbourne — NGV Triennial 2026</h3>
+        <ul class="pp-list">
+          {melbourne.map((e) => <PressEntry e={e} />)}
+        </ul>
+        <p class="pp-works">Digital Nostalgia for What Never Was</p>
+      </div>
 
       <div class="pp-sub-block rv">
         <h3 class="pp-sub">Istanbul — 212 Photography Istanbul</h3>
