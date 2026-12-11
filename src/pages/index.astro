@@ -43,6 +43,13 @@ const current = {
 // ---------------------------------------------------------------------------
 const HOME: { id: string; tag: string; text: string[]; meta: string; layout: string }[] = [
   {
+    id: 'triptych',
+    tag: 'Exhibition',
+    text: ['Three bodies of work across the three spaces of Saint Benoît Church — memory, doubt and collective voice traced through light, image and artificial intelligence.'],
+    meta: '212 Photography Istanbul · with Anna Réka Baktay · 2026',
+    layout: 'side',
+  },
+  {
     id: 'wunderland',
     tag: 'Costume design',
     text: ['A complete costume world for Alexei Ratmansky’s world premiere — conceived digitally and realised by the Staatsoper Hamburg workshops.'],
@@ -76,6 +83,9 @@ const HOME: { id: string; tag: string; text: string[]; meta: string; layout: str
 ];
 
 const ALT: Record<string, string[]> = {
+  triptych: [
+    'Six screens of figures in folk costume with robotic heads, on black draped stands in the nave of Saint Benoît Church, Istanbul, reflected in the marble floor',
+  ],
   wunderland: [
     'Wunderland at the Staatsoper Hamburg: the Queen of Hearts in red and gold, surrounded by dancers costumed as playing cards',
     'Wunderland: Alice between Tweedledum and Tweedledee in padded striped costumes',
@@ -101,7 +111,7 @@ const works = HOME.map((h) => {
   return { ...h, href: `/works/${w.id}`, title: w.data.title, images: [w.data.cover, ...w.data.gallery],
            credit: w.data.photoCredit, alt: ALT[h.id] ?? [] };
 });
-const [wunderland, spoleto, jarre, babel] = works;
+const [triptych, wunderland, spoleto, jarre, babel] = works;
 
 const contexts = [
   'Centre Pompidou', 'Staatsoper Hamburg', 'Festival dei Due Mondi', 'MUDEC Milano',
@@ -183,6 +193,20 @@ const routes = [
 
     <!-- Works -->
     <div class="wrap h-works" id="works">
+
+      <!-- Triptych (Istanbul): large image left, text right -->
+      <article class="h-work h-work--side rv">
+        <a class="aperture h-img h-side-img" href={triptych.href} tabindex="-1" aria-hidden="true">
+          <Image src={triptych.images[0]} alt="" widths={[700, 1100]} sizes="(max-width: 1000px) 100vw, 58vw" />
+        </a>
+        <div class="h-body">
+          <span class="h-tag">{triptych.tag}</span>
+          <h2 class="h-title"><a href={triptych.href}>{triptych.title}</a></h2>
+          {triptych.text.map((t) => <p class="h-text">{t}</p>)}
+          <p class="h-meta">{triptych.meta}</p>
+          <a class="h-enter" href={triptych.href}>Enter the work <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
 
       <!-- Wunderland: one wide image, then text beside a pair -->
       <article class="h-work h-work--wide rv">
