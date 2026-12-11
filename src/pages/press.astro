@@ -104,7 +104,7 @@ const featured: Entry[] = [
 ];
 
 // ---------------------------------------------------------------------------
-// Pull quotes — seven on the whole page. The Whitehot line is a visitor
+// Pull quotes — eight on the whole page. The Whitehot line is a visitor
 // quoted by the critic, so it is deliberately not used.
 // ---------------------------------------------------------------------------
 const leadQuote: Quote = {
@@ -148,10 +148,12 @@ const wunderlandQuotes: Quote[] = [
     source: source('tanznetz'), note: 'English translation from German' },
   { text: 'Imaginative costumes and opulent stage decoration.', outlet: 'Süddeutsche Zeitung',
     source: source('sz'), note: 'English translation from German' },
+  { text: 'The real showstoppers.', outlet: 'tanz international',
+    source: source('tanz-international') },
 ];
 
 const moreReviews: Entry[] = [
-  'rnd-kn', 'abendblatt', 'seeingdance', 'deutsche-buehne', 'junge-welt',
+  'tanz-international', 'rnd-kn', 'abendblatt', 'seeingdance', 'deutsche-buehne', 'junge-welt',
   'klassik-begeistert-premiere', 'landgraf-on-dance',
 ].map((id) => entry(id, { type: false }));
 
@@ -166,7 +168,7 @@ const spoletoNational: Entry[] = [
   entry('ansa', { type: false }),
   entry('adnkronos', { type: false }),
 ];
-const spoletoLocal: Entry[] = ['spoletooggi', 'tuttoggi', 'spoletonline']
+const spoletoLocal: Entry[] = ['spoleto-profile', 'spoletooggi', 'tuttoggi', 'spoletonline']
   .map((id) => entry(id, { type: false, date: false }));
 
 // ---------------------------------------------------------------------------
@@ -175,6 +177,19 @@ const spoletoLocal: Entry[] = ['spoletooggi', 'tuttoggi', 'spoletonline']
 const melbourne: Entry[] = [
   entry('conversation-ngv-2026', { type: false }),
   entry('green-ngv-2026', { type: false }),
+];
+const milan: Entry[] = [
+  entry('triennale-dreams', { type: false }),
+  entry('skytg24-slam', { type: false }),
+  entry('corrente-slam', { type: false }),
+  entry('skytg24-baldessari', { type: false }),
+  entry('billboard-it-slam', { type: false }),
+  entry('parkett-slam', { type: false }),
+  entry('cinemaitaliano-slam', { type: false }),
+  entry('alanews-slam', { type: false }),
+  entry('skillandmusic-slam', { type: false }),
+  entry('fattitaliani-slam', { type: false }),
+  entry('buro247-slam', { type: false }),
 ];
 const istanbul: Entry[] = [
   entry('bone-2026'),
@@ -342,6 +357,14 @@ const sections = [
           {melbourne.map((e) => <PressEntry e={e} />)}
         </ul>
         <p class="pp-works">Digital Nostalgia for What Never Was</p>
+      </div>
+
+      <div class="pp-sub-block rv">
+        <h3 class="pp-sub">Milan — SLAM Festival, Triennale Milano</h3>
+        <ul class="pp-list">
+          {milan.map((e) => <PressEntry e={e} />)}
+        </ul>
+        <p class="pp-works">Dreams of a New Renaissance · with Alessandro Baldessari</p>
       </div>
 
       <div class="pp-sub-block rv">

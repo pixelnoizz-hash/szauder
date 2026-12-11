@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-10",
-  "count": 87,
+  "updated": "2026-12-11",
+  "count": 100,
   "items": [
     {
       "date": "2013-05-21",
@@ -1103,6 +1103,167 @@
       "project": "ngv-triennial",
       "confirmed": true,
       "note": "csak képaláírásban szerepel a neve"
+    },
+    {
+      "id": "triennale-dreams",
+      "date": "2026-12-12",
+      "outlet": "Triennale Milano",
+      "lang": "it",
+      "country": "IT",
+      "type": "event",
+      "title": "Dreams of a New Renaissance",
+      "url": "https://triennale.org/eventi/dreams-new-renaissance",
+      "project": "slam",
+      "confirmed": true
+    },
+    {
+      "id": "skytg24-slam",
+      "date": "2026-12-09",
+      "outlet": "Sky TG24",
+      "lang": "it",
+      "country": "IT",
+      "type": "news",
+      "title": "SLAM Festival 2026 alla Triennale di Milano, il programma da Jeff Mills ai Session Men",
+      "url": "https://tg24.sky.it/spettacolo/musica/2026/12/09/slam-festival-2026-programma",
+      "project": "slam",
+      "confirmed": true
+    },
+    {
+      "id": "parkett-slam",
+      "date": "2026-12-09",
+      "outlet": "Parkett",
+      "lang": "it",
+      "country": "IT",
+      "type": "news",
+      "title": "SLAM Festival a Triennale Milano dall’11 al 13 dicembre: la musica da film incontra l’elettronica",
+      "url": "https://www.parkettchannel.it/slam-festival-a-triennale-milano-dall11-al-13-dicembre-la-musica-da-film-incontra-lelettronica/",
+      "project": "slam",
+      "confirmed": true
+    },
+    {
+      "id": "fattitaliani-slam",
+      "date": "2026-12-09",
+      "outlet": "Fattitaliani",
+      "lang": "it",
+      "country": "IT",
+      "type": "news",
+      "title": "Triennale Milano. Appuntamenti dal 9 al 13 dicembre 2026",
+      "url": "https://www.fattitaliani.it/2026/12/triennale-milano-appuntamenti-dal-9-al.html",
+      "project": "slam",
+      "confirmed": true
+    },
+    {
+      "id": "cinemaitaliano-slam",
+      "date": "2026-12-00",
+      "outlet": "CinemaItaliano.info",
+      "lang": "it",
+      "country": "IT",
+      "type": "news",
+      "title": "SLAM Festival 2026 – Al via la seconda parte",
+      "url": "https://www.cinemaitaliano.info/news/94077/slam-festival-2026-al-via-la-seconda-parte.html",
+      "project": "slam",
+      "confirmed": true
+    },
+    {
+      "id": "corrente-slam",
+      "date": "2026-12-03",
+      "outlet": "Corrente Magazine",
+      "lang": "it",
+      "country": "IT",
+      "type": "feature",
+      "title": "SLAM torna in Triennale: una colonna sonora non finisce con i titoli di coda",
+      "url": "https://www.correntemag.it/slam-2026-triennale-colonne-sonore/",
+      "project": "slam",
+      "confirmed": true,
+      "author": "Luca Freddi"
+    },
+    {
+      "id": "skytg24-baldessari",
+      "date": "2026-11-18",
+      "outlet": "Sky TG24",
+      "lang": "it",
+      "country": "IT",
+      "type": "interview",
+      "title": "Alessandro Baldessari: “Dalla pedalata di Pogačar a Frescobaldi, cerco emozioni nei suoni”",
+      "url": "https://tg24.sky.it/spettacolo/musica/2026/11/18/alessandro-baldessari-intervista",
+      "project": "slam",
+      "confirmed": true
+    },
+    {
+      "id": "buro247-slam",
+      "date": "2026-11-14",
+      "outlet": "Buro247",
+      "lang": "hr",
+      "country": "HR",
+      "type": "news",
+      "title": "SLAM ovoga prosinca pretvara Milano u središte filmske glazbe",
+      "url": "https://buro247.hr/slam-festival-milano-program-2026/",
+      "project": "slam",
+      "confirmed": true
+    },
+    {
+      "id": "skillandmusic-slam",
+      "date": "2026-10-19",
+      "outlet": "Skill and Music",
+      "lang": "en",
+      "country": "IT",
+      "type": "news",
+      "title": "CAM Sugar and Triennale Milano: SLAM Festival 2026",
+      "url": "https://www.skillandmusic.com/cam-sugar-and-triennale-milano-slam-festival-2026/?lang=en",
+      "project": "slam",
+      "confirmed": true
+    },
+    {
+      "id": "alanews-slam",
+      "date": "2026-10-16",
+      "outlet": "Alanews",
+      "lang": "it",
+      "country": "IT",
+      "type": "news",
+      "title": "Slam 2026 a Milano, dalla colonna sonora di Gino Paoli ad Abel Ferrara: tutto il programma",
+      "url": "https://www.alanews.it/2026/10/16/cultura/slam-festival-2026-milano-programma-ospiti",
+      "project": "slam",
+      "confirmed": true
+    },
+    {
+      "id": "billboard-it-slam",
+      "date": "2026-10-15",
+      "outlet": "Billboard Italia",
+      "lang": "it",
+      "country": "IT",
+      "type": "news",
+      "title": "SLAM torna a Milano: da Jeff Mills a Joan Thiele, tutti gli ospiti della seconda edizione",
+      "url": "https://billboard.it/news/slam-milano-jeff-mills-joan-thiele-ospiti-seconda-edizione/2026/10/15211527/",
+      "project": "slam",
+      "confirmed": true
+    },
+    {
+      "id": "tanz-international",
+      "date": "2026-08-00",
+      "outlet": "tanz international",
+      "lang": "en",
+      "country": "DE",
+      "type": "review",
+      "title": "Eye Candy",
+      "url": "https://www.der-theaterverlag.de/tanz-international/magazine/tanz-international-edition-0826/close-up-alexei-ratmansky-hamburg-ballet-wunderland-lewis-carroll/",
+      "project": "wunderland",
+      "confirmed": true,
+      "author": "Falk Schreiber",
+      "detail": "Issue 08/26"
+    },
+    {
+      "id": "spoleto-profile",
+      "date": "2026-06-00",
+      "outlet": "Festival dei Due Mondi",
+      "lang": "en",
+      "country": "IT",
+      "type": "interview",
+      "title": "Self-Portrait with AI",
+      "url": "https://www.festivaldispoleto.com/en/profili-homepage/david-szauder",
+      "project": "spoleto",
+      "confirmed": true,
+      "author": "Stefano Carminati & Massimo Pitis",
+      "detail": "from WIRED Italia"
     }
   ]
 }
