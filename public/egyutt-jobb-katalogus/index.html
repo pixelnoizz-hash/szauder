@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Együtt jobb? – katalógus</title>
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#141414,#f2f0ec);--mut:light-dark(#6d6a66,#a29e98);--line:light-dark(#e6e3de,#2a2927);--soft:light-dark(#f3f1ed,#1c1b1a);--acc:#b01030}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,.tile:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 20px;padding:14px clamp(16px,3vw,36px) 12px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-weight:800;font-size:clamp(28px,4.2vw,44px);line-height:1.05;letter-spacing:-.01em}
+header p{margin:2px 0 0;color:var(--mut);font-size:15px}
+.hd{flex:1 1 260px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;min-height:38px;padding:0 16px;border-radius:999px;font-weight:500;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tog{border:1px solid var(--line);background:none;border-radius:999px;min-height:44px;padding:0 16px;font-size:15px}
+.tog.lnk{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.tog[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+</style>
+<header>
+  <div class="hd">
+    <h1>Együtt jobb?</h1>
+    <p>Baktay Anna Réka · 22 fotó, 6 videó · labor-méretek: 60 × 80 és 30 × 40 cm</p>
+  </div>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Nézet">
+      <button id="vKat" aria-pressed="true">Katalógus</button>
+      <button id="vRacs" aria-pressed="false">Rács</button>
+      <button id="vLista" aria-pressed="false">Lista</button>
+    </div>
+    <a class="tog lnk" href="../egyutt-jobb-3d/">3D tér</a>
+    <button class="tog" id="tScale" aria-pressed="false" title="A képek egymáshoz viszonyított nyomtatási méretben">Méretarányos</button>
+  </div>
+</header>
+
+<style>
+#kat{position:relative}
+.rail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;height:calc(100svh - var(--hh,92px) - 64px)}
+.rail::-webkit-scrollbar{display:none}
+.spread{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-rows:auto 1fr;padding:14px clamp(16px,4vw,64px) 18px}
+.meta{display:flex;gap:12px;align-items:baseline;color:var(--mut);font-size:14px}
+.meta b{color:var(--acc);font-weight:700;font-size:15px}
+.row{display:flex;justify-content:center;align-items:center;gap:clamp(14px,3.5vw,56px);min-height:0}
+figure{margin:0;display:flex;flex-direction:column;align-items:center;min-height:0;--k:1}
+.pic{display:block;max-width:min(42vw,100%);max-height:calc((100svh - var(--hh,92px) - 214px) * var(--k));width:auto;height:auto}
+video.pic{height:calc((100svh - var(--hh,92px) - 214px) * var(--k) * .82);width:auto;aspect-ratio:9/16;background:#0d0d0d}
+video.pic[data-w]{aspect-ratio:16/9;height:auto;width:min(42vw,calc((100svh - var(--hh,92px) - 214px) * var(--k) * 1.3))}
+.one .pic{max-width:86vw}
+.pic.vid{box-shadow:0 0 0 6px #0d0d0d}
+figcaption{margin-top:12px;text-align:center;max-width:42vw}
+figcaption b{display:block;font-weight:700;font-size:16px;line-height:1.25}
+figcaption span{color:var(--mut);font-size:14px}
+.nav{position:absolute;top:50%;translate:0 -50%;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;z-index:2}
+.nav:disabled{opacity:.25;cursor:default}
+.prev{left:10px}.next{right:10px}
+.nav svg{width:20px;height:20px}
+.dots{position:absolute;left:0;right:0;bottom:72px;display:flex;justify-content:center;gap:5px;pointer-events:none}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--acc)}
+@media(max-width:700px){
+ .row{flex-direction:column;gap:14px}
+ .pic{max-width:84vw;max-height:calc((100svh - var(--hh,120px) - 314px) / 2 * var(--k))}
+ .one .pic{max-height:calc((100svh - var(--hh,120px) - 224px) * var(--k))}
+ video.pic{height:calc((100svh - var(--hh,120px) - 314px) / 2 * var(--k))}
+ figcaption{max-width:84vw;margin-top:6px}
+ .nav{top:auto;bottom:14px;translate:none}
+}
+</style>
+<section id="kat" aria-label="Katalógus">
+  <button class="nav prev" id="bPrev" aria-label="Előző oldal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="rail" id="rail" tabindex="0"></div>
+  <button class="nav next" id="bNext" aria-label="Következő oldal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="dots" id="dots"></div>
+  <div class="bar"><button class="lbtn" data-to="lista">Képek listája</button></div>
+</section>
+
+<style>
+#racs{display:none;padding:22px clamp(16px,3vw,36px) 48px;max-width:1400px;margin:0 auto}
+#racs h2{font-size:15px;font-weight:500;color:var(--mut);margin:26px 0 10px}
+#racs h2:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,44vw),1fr));gap:22px 16px;align-items:end}
+.tile{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.tile .box{aspect-ratio:1;display:flex;align-items:flex-end;justify-content:center;background:var(--soft);padding:10px}
+.tile img{max-width:100%;max-height:100%;display:block}
+.tile.v img{outline:4px solid #0d0d0d}
+.tile b{font-weight:500;font-size:15px;line-height:1.25}
+.tile span{color:var(--mut);font-size:13px}
+.tile:hover b{color:var(--acc)}
+body.grid-on #kat{display:none}body.grid-on #racs{display:block}
+</style>
+<section id="racs" aria-label="Rács"></section>
+<style>
+.bar{display:flex;justify-content:center;align-items:center;height:64px;border-top:1px solid var(--line);background:var(--bg)}
+.lbtn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:999px;min-height:44px;padding:0 22px;font-weight:500;font-size:15px}
+.lbtn.ghost{background:none;color:var(--ink)}
+#racs .bar{border:0;margin-top:34px;height:auto}
+#lista{display:none;padding:22px clamp(16px,3vw,36px) 48px;max-width:1100px;margin:0 auto}
+#lista h2{margin:0 0 4px;font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:800}
+#lista .sum{color:var(--mut);margin:0 0 18px;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--mut);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--ink)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n{color:var(--mut);width:2.5em}
+td img{width:44px;height:44px;object-fit:cover;display:block;background:var(--soft)}
+td b{font-weight:500}
+td.sz{white-space:nowrap;font-weight:700}
+td.nt{color:var(--mut);font-size:14px}
+tr.go{cursor:pointer}tr.go:hover td b{color:var(--acc)}
+body.list-on #kat,body.list-on #racs{display:none}body.list-on #lista{display:block}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:52px 1fr;column-gap:10px;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;grid-column:2}.stack td.n{display:none}.stack td.im{grid-column:1;grid-row:1 / span 5}.stack td:empty{display:none}}
+</style>
+<section id="lista" aria-label="Képek listája"></section>
+
+
+<script>
+{
+const I=(f,n,s,o={})=>({f,n,s,...o});
+const A={
+ utdarab:I('img/galeria.jpg','Útdarab a sárga falon','80 × 60 cm',{w:80,h:60}),
+ esernyo:I('img/esernyo.jpg','Esernyő','60 × 80 cm',{w:60,h:80}),
+ szokokut:I('img/szokokut.jpg','Szökőkút','60 × 80 cm · már ki van nyomtatva',{w:60,h:80}),
+ fautca:I('img/fautca.jpg','Fás utca','30 × 40 cm · fekete-fehér',{w:30,h:40}),
+ muzeum:I('img/muzeum.jpg','Múzeum','60 × 80 cm',{w:60,h:80}),
+ v_flats:I('vid/m_flats.mp4','Videó: balerinacipős lábak','videó',{v:'vid/m_flats.jpg',w:14.8,h:21}),
+ cipok:I('img/hegyescipok.jpg','Hegyes cipők','30 × 40 cm · előnézet, az eredeti még nincs meg',{w:30,h:40}),
+ eszter:I('img/eszter.jpg','Eszter füle','30 × 40 cm',{w:30,h:40}),
+ neni:I('img/neni.jpg','Néni az ablakban','30 × 40 cm',{w:30,h:40}),
+ piac:I('img/piac.jpg','Piac','30 × 40 cm',{w:30,h:40}),
+ husos:I('img/husos.jpg','Húsos bácsi','60 × 80 cm',{w:60,h:80}),
+ v_magn:I('vid/m_magn.mp4','Videó: nagyítós férfi','videó',{v:'vid/m_magn.jpg',w:14.8,h:21}),
+ szemuveg:I('img/szemuveg.jpg','Szemüveges bácsi','30 × 40 cm',{w:30,h:40}),
+ kirakatos:I('img/kirakatos.jpg','Kirakatos bácsi','60 × 80 cm',{w:60,h:80}),
+ hal:I('img/hal.jpg','Halak','40 × 30 cm',{w:40,h:30}),
+ v_woman:I('vid/m_woman.mp4','Videó: nő az utcán','videó',{v:'vid/m_woman.jpg',w:14.8,h:21}),
+ babuk:I('img/babuk.jpg','Bábuk','60 × 80 cm',{w:60,h:80}),
+ vitrin:I('img/vitrin.jpg','Vitrin','60 × 80 cm · vágás még nyitott',{w:60,h:80}),
+ zacskos:I('img/zacskos.jpg','Zacskósok','30 × 40 cm',{w:30,h:40}),
+ sarga:I('img/sargaszobor.jpg','Sárga szobor','40 × 30 cm · előnézet, az eredeti még nincs meg',{w:40,h:30}),
+ v_palm:I('vid/m_palm.mp4','Videó: pálmák','videó',{v:'vid/m_palm.jpg',w:14.8,h:21}),
+ v_feet:I('vid/m_feet.mp4','Videó: lábak a szürke kövön','videó',{v:'vid/m_feet.jpg',w:14.8,h:21}),
+ david:I('img/david.jpg','Dávid cipel','60 × 80 cm',{w:60,h:80}),
+ mici:I('img/mici.jpg','Mici','60 × 80 cm',{w:60,h:80}),
+ labak:I('img/labak.jpg','Lábak','40 × 30 cm · vágás még nyitott',{w:40,h:30}),
+ v_silver:I('vid/m_silver.mp4','Videó: angolnák','videó',{v:'vid/m_silver.jpg',w:21,h:14.8}),
+ hev:I('img/hev.jpg','HÉV','80 × 60 cm',{w:80,h:60}),
+ hajos:I('img/hajos.jpg','Hajós bácsi','60 × 80 cm',{w:60,h:80}),
+};
+const S=[
+ ['Bal hosszú fal','utdarab','esernyo'],['Bal hosszú fal','szokokut','fautca'],['Bal hosszú fal, a galéria alatt','muzeum'],
+ ['Hátsó terem, bal fal','v_flats','cipok'],['Hátsó terem, bal fal','eszter','neni'],['Hátsó terem, bal fal – fent','piac','husos'],
+ ['Hátsó terem, szemközti fal','v_magn','szemuveg'],['Hátsó terem, szemközti fal','kirakatos'],['Hátsó terem, szemközti fal','hal','v_woman'],
+ ['Hátsó terem, jobb fal – fent','babuk','vitrin'],['Hátsó terem, jobb fal','zacskos','sarga'],['Hátsó terem, jobb fal','v_palm','v_feet'],
+ ['Lépcső mellett – fent','david','mici'],['Lépcsős fal','labak','v_silver'],['Lépcsős fal','hev','hajos'],
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const media=(k,cls='pic')=>{const a=A[k];return a.v
+ ?`<video class="${cls} vid"${a.w>a.h?' data-w':''} src="${a.f}" poster="${a.v}" muted loop playsinline preload="none" aria-label="${esc(a.n)}"></video>`
+ :`<img class="${cls}" src="${a.f}" alt="${esc(a.n)}" loading="lazy" decoding="async">`};
+const rail=document.getElementById('rail'),dots=document.getElementById('dots');
+rail.innerHTML=S.map(([loc,...ks],i)=>`<div class="spread${ks.length===1?' one':''}" data-i="${i}"><div class="meta"><b>${i+1} / ${S.length}</b><span>${esc(loc)}</span></div><div class="row">${ks.map(k=>`<figure data-k="${k}">${media(k)}<figcaption><b>${esc(A[k].n)}</b><span>${esc(A[k].s)}</span></figcaption></figure>`).join('')}</div></div>`).join('');
+dots.innerHTML=S.map(()=>'<i></i>').join('');
+const spreads=[...rail.children],dotEls=[...dots.children];
+let cur=0;
+const go=i=>{i=Math.max(0,Math.min(S.length-1,i));spreads[i].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'})};
+document.getElementById('bPrev').onclick=()=>go(cur-1);
+document.getElementById('bNext').onclick=()=>go(cur+1);
+const setCur=i=>{cur=i;dotEls.forEach((d,j)=>d.classList.toggle('on',j===i));document.getElementById('bPrev').disabled=i===0;document.getElementById('bNext').disabled=i===S.length-1;
+ spreads.forEach((s,j)=>s.querySelectorAll('video').forEach(v=>{if(j===i){v.preload='auto';const p=v.play();if(p)p.catch(()=>{})}else v.pause()}))};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.55)setCur(+e.target.dataset.i)}),{root:rail,threshold:[.55,.9]});
+spreads.forEach(s=>io.observe(s));setCur(0);
+document.addEventListener('keydown',e=>{if(document.body.classList.contains('grid-on')||document.body.classList.contains('list-on'))return;if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
+
+/* true relative scale: 80 cm = full height */
+const tS=document.getElementById('tScale');
+const applyScale=on=>{tS.setAttribute('aria-pressed',on);rail.querySelectorAll('figure').forEach(f=>{const a=A[f.dataset.k];f.style.setProperty('--k',on?Math.max(a.h,a.w*0.75)/80:1)})};
+tS.onclick=()=>applyScale(tS.getAttribute('aria-pressed')!=='true');
+
+/* grid */
+const racs=document.getElementById('racs');
+const photos=Object.keys(A).filter(k=>!A[k].v),vids=Object.keys(A).filter(k=>A[k].v);
+const tile=k=>{const a=A[k],i=S.findIndex(s=>s.includes(k));return`<button class="tile${a.v?' v':''}" data-i="${i}"><div class="box"><img src="${a.v||a.f}" alt="" loading="lazy"></div><b>${esc(a.n)}</b><span>${esc(a.s)}</span></button>`};
+racs.innerHTML=`<h2>Fotók · ${photos.length}</h2><div class="grid">${photos.map(tile).join('')}</div><h2>Videók · ${vids.length}</h2><div class="grid">${vids.map(tile).join('')}</div><div class="bar"><button class="lbtn" data-to="lista">Képek listája</button></div>`;
+/* list */
+const order=S.flatMap(([loc,...ks])=>ks.map(k=>[k,loc]));
+const big=photos.filter(k=>A[k].w*A[k].h>=4800).length,small=photos.length-big;
+const orient=a=>a.w>a.h?'fekvő':'álló';
+const sizeOf=a=>a.v?'videó':a.s.split(' · ')[0];
+const noteOf=a=>a.v?'képernyőn':(a.s.split(' · ')[1]||'');
+document.getElementById('lista').innerHTML=`<h2>Képek listája</h2><p class="sum">${photos.length} fotó (${big} db 60 × 80, ${small} db 30 × 40) és ${vids.length} videó, a falakon való sorrendben.</p>
+<table class="stack"><thead><tr><th>#</th><th></th><th>Cím</th><th>Méret</th><th>Tájolás</th><th>Hely</th><th>Megjegyzés</th></tr></thead><tbody>${order.map(([k,loc],i)=>{const a=A[k];return`<tr class="go" data-k="${k}"><td class="n">${i+1}</td><td class="im"><img src="${a.v||a.f}" alt="" loading="lazy"></td><td><b>${esc(a.n)}</b></td><td class="sz">${esc(sizeOf(a))}</td><td>${a.v?'':orient(a)}</td><td>${esc(loc)}</td><td class="nt">${esc(noteOf(a))}</td></tr>`}).join('')}</tbody></table>
+<div class="bar" style="border:0;margin-top:28px;height:auto"><button class="lbtn ghost" data-to="katalogus">Vissza a katalógushoz</button></div>`;
+
+/* views + hash */
+const vK=document.getElementById('vKat'),vR=document.getElementById('vRacs'),vL=document.getElementById('vLista');
+const show=m=>{document.body.classList.toggle('grid-on',m==='racs');document.body.classList.toggle('list-on',m==='lista');vK.setAttribute('aria-pressed',m==='k');vR.setAttribute('aria-pressed',m==='racs');vL.setAttribute('aria-pressed',m==='lista');if(m!=='k')rail.querySelectorAll('video').forEach(v=>v.pause());else setCur(cur);if(m!=='k')scrollTo(0,0)};
+vK.onclick=()=>{location.hash='katalogus'};vR.onclick=()=>{location.hash='racs'};vL.onclick=()=>{location.hash='lista'};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)location.hash=b.dataset.to;const r=e.target.closest('tr.go');if(r){const i=S.findIndex(x=>x.includes(r.dataset.k));location.hash='katalogus';requestAnimationFrame(()=>spreads[i].scrollIntoView({inline:'start',block:'nearest'}))}});
+racs.addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;location.hash='katalogus';requestAnimationFrame(()=>{spreads[+t.dataset.i].scrollIntoView({inline:'start',block:'nearest'})})});
+const route=()=>show(location.hash==='#racs'?'racs':location.hash==='#lista'?'lista':'k');window.addEventListener('hashchange',route);route();
+
+/* header height for the rail */
+const hd=document.querySelector('header');const ro=new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px'));ro.observe(hd);
+}
+</script>
+</body>
+</html>

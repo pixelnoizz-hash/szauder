@@ -34,7 +34,8 @@ button,input,select{font:inherit;color:inherit}
 #banner button{background:rgba(255,255,255,.18);border:0;border-radius:999px;padding:3px 10px;cursor:pointer;color:#fff}
 #toast{position:absolute;left:16px;top:14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:8px 12px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:60%}
 #app.view{grid-template-columns:1fr}#app.view #panel{display:none}
-#vhead{position:absolute;left:14px;top:12px;display:grid;gap:2px;color:#17131f;text-shadow:0 1px 0 rgba(255,255,255,.6);pointer-events:none}#vhead b{font-size:22px;font-weight:800;letter-spacing:-.01em}#vhead span{font-size:13px;color:#4f4858}#vhead .vb{display:flex;gap:6px;margin-top:8px;pointer-events:auto;flex-wrap:wrap}#vhead button{background:rgba(255,255,255,.85);border:1px solid rgba(75,29,143,.25);color:#2b2035;padding:6px 10px;min-height:32px}
+#vhead{position:absolute;left:14px;top:12px;display:grid;gap:2px;color:#17131f;text-shadow:0 1px 0 rgba(255,255,255,.6);pointer-events:none}#vhead b{font-size:22px;font-weight:800;letter-spacing:-.01em}#vhead span{font-size:13px;color:#4f4858}#vhead .vb{display:flex;gap:6px;margin-top:8px;pointer-events:auto;flex-wrap:wrap}#vhead .kat{background:#17131f;color:#fff;border-radius:8px;padding:6px 10px;min-height:32px;font-size:13.5px;text-decoration:none;display:inline-flex;align-items:center}
+#vhead button{background:rgba(255,255,255,.85);border:1px solid rgba(75,29,143,.25);color:#2b2035;padding:6px 10px;min-height:32px}
 @media(max-width:760px){#vhead{right:170px}#vhead b{font-size:18px}#vhead .vb button{padding:4px 8px;font-size:12.5px}}
 #joy{position:absolute;left:22px;bottom:24px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(75,29,143,.35);display:none;touch-action:none}
 #joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(75,29,143,.75)}
@@ -45,7 +46,7 @@ button,input,select{font:inherit;color:inherit}
   <canvas id="mini" width="420" height="300" title="Alaprajz — kattints ide, hogy oda ugorj"></canvas>
   <div id="banner"><span id="bannerTxt">Kattints a falra, ahová a képet tennéd</span><button id="bannerX">Mégse</button></div>
   <div id="toast"></div>
-  <div id="vhead"><b>Együtt jobb?</b><span>Baktay Anna Réka · Heart &amp; Cherry Galéria</span><div class="vb"><button data-vv="0">Bejárat</button><button data-vv="1">Főterem</button><button data-vv="2">Hátsó terem</button><button data-vv="3">Galéria</button></div></div>
+  <div id="vhead"><b>Együtt jobb?</b><span>Baktay Anna Réka · Heart &amp; Cherry Galéria</span><div class="vb"><button data-vv="0">Bejárat</button><button data-vv="1">Főterem</button><button data-vv="2">Hátsó terem</button><button data-vv="3">Galéria</button><a class="kat" href="../egyutt-jobb-katalogus/">Katalógus →</a></div></div>
   <div id="load2" style="position:absolute;inset:auto 0 0 0;top:0;display:none;place-items:center;background:rgba(244,242,238,.85);color:#4b1d8f;font-weight:600">Képek betöltése…</div>
   <div id="help">Húzd: körbenézés · WASD / nyilak: séta · Shift: gyorsabb · görgő: zoom · kép: húzás = mozgatás, sarka = méretezés</div>
   <div id="joy"><i></i></div>
