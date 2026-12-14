@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Együtt jobb? — Baktay Anna Réka</title>
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<script>window.__VIEW=true</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet hanging tool, like a gallery technician's clipboard
+   IDEA: the gallery itself, measured from the Archicad plan, with pictures to hang
+   PICTURE: the walkable 3D room fills the screen; the panel is the clipboard
+   COLOUR and TYPE: gallery white, H&C deep purple #4b1d8f, stair lilac #c9a9ea; Archivo
+   LAYOUT: view left, 340px panel right; below 760px the panel is a bottom sheet */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16131c);--ink:light-dark(#17131f,#eeeaf5);--mut:light-dark(#6d6678,#a59fb2);--line:light-dark(#e6e2ec,#2e2938);--soft:light-dark(#f5f2f9,#211c2a);--acc:light-dark(#4b1d8f,#c9a9ea);--accInk:light-dark(#fff,#1a1024);--lil:#c9a9ea}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.45 Archivo,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+#view{position:relative;overflow:hidden;background:#ece9e4;touch-action:none}
+#view canvas.gl{display:block;width:100%;height:100%;outline:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#4b1d8f;font-weight:600;letter-spacing:.01em;background:#f4f2ee}
+#mini{position:absolute;top:12px;right:12px;width:210px;height:150px;background:rgba(255,255,255,.88);border-radius:10px;box-shadow:0 2px 14px rgba(30,10,60,.12);cursor:crosshair}
+#help{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(23,19,31,.78);color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;white-space:nowrap;transition:opacity .6s;pointer-events:none}
+#banner{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#4b1d8f;color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:500;display:none;gap:10px;align-items:center}
+#banner button{background:rgba(255,255,255,.18);border:0;border-radius:999px;padding:3px 10px;cursor:pointer;color:#fff}
+#toast{position:absolute;left:16px;top:14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:8px 12px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:60%}
+#app.view{grid-template-columns:1fr}#app.view #panel{display:none}
+#vhead{position:absolute;left:14px;top:12px;display:grid;gap:2px;color:#17131f;text-shadow:0 1px 0 rgba(255,255,255,.6);pointer-events:none}#vhead b{font-size:22px;font-weight:800;letter-spacing:-.01em}#vhead span{font-size:13px;color:#4f4858}#vhead .vb{display:flex;gap:6px;margin-top:8px;pointer-events:auto;flex-wrap:wrap}#vhead button{background:rgba(255,255,255,.85);border:1px solid rgba(75,29,143,.25);color:#2b2035;padding:6px 10px;min-height:32px}
+@media(max-width:760px){#vhead{right:170px}#vhead b{font-size:18px}#vhead .vb button{padding:4px 8px;font-size:12.5px}}
+#joy{position:absolute;left:22px;bottom:24px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(75,29,143,.35);display:none;touch-action:none}
+#joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(75,29,143,.75)}
+</style>
+<div id="app" class="view">
+<div id="view">
+  <div id="load">A galéria épül…</div>
+  <canvas id="mini" width="420" height="300" title="Alaprajz — kattints ide, hogy oda ugorj"></canvas>
+  <div id="banner"><span id="bannerTxt">Kattints a falra, ahová a képet tennéd</span><button id="bannerX">Mégse</button></div>
+  <div id="toast"></div>
+  <div id="vhead"><b>Együtt jobb?</b><span>Baktay Anna Réka · Heart &amp; Cherry Galéria</span><div class="vb"><button data-vv="0">Bejárat</button><button data-vv="1">Főterem</button><button data-vv="2">Hátsó terem</button><button data-vv="3">Galéria</button></div></div>
+  <div id="load2" style="position:absolute;inset:auto 0 0 0;top:0;display:none;place-items:center;background:rgba(244,242,238,.85);color:#4b1d8f;font-weight:600">Képek betöltése…</div>
+  <div id="help">Húzd: körbenézés · WASD / nyilak: séta · Shift: gyorsabb · görgő: zoom · kép: húzás = mozgatás, sarka = méretezés</div>
+  <div id="joy"><i></i></div>
+</div>
+
+<style>
+#panel{border-left:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.ph{display:flex;align-items:center;gap:10px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.ph b{font-weight:800;font-size:19px;letter-spacing:-.01em;color:var(--acc)}
+.ph span{color:var(--mut);font-size:13px}
+.ph button{margin-left:auto;display:none}
+.pb{overflow-y:auto;padding:4px 18px 30px;flex:1}
+section{padding:14px 0;border-bottom:1px solid var(--line)}
+section:last-child{border:0}
+h2{font-size:13px;font-weight:600;margin:0 0 10px;color:var(--mut)}
+.drop{display:block;border:1.5px dashed color-mix(in srgb,var(--acc) 45%,transparent);border-radius:10px;padding:12px;text-align:center;cursor:pointer;font-weight:600;color:var(--acc)}
+.drop small{display:block;font-weight:400;color:var(--mut);font-size:12.5px;margin-top:3px}
+.drop.on{background:var(--soft)}
+#tray{display:grid;gap:8px;margin-top:10px}
+.ti{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;align-items:center;padding:6px;border-radius:10px;background:var(--soft)}
+.ti img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:6px}
+.ti .nm{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ti .sz{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mut);margin:3px 0}
+.ti .sz input{width:58px;padding:3px 5px;font-size:14px}
+.ti .act{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+.ti .act span{flex:1}
+input[type=text],textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:15px;width:100%;resize:vertical;color:var(--ink);font-family:inherit}
+input[type=number],select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:15px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 11px;cursor:pointer;font-size:13.5px;min-height:34px}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:600}
+button.sm{padding:3px 9px;min-height:28px;font-size:12.5px}
+button.danger{color:#b4233a}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.g2 label,.lab{font-size:12.5px;color:var(--mut);display:grid;gap:3px}
+.chk{display:flex;align-items:center;gap:7px;font-size:13.5px;margin:6px 0}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.meta{font-size:13px;color:var(--mut);margin:6px 0 0}
+.meta b{color:var(--ink);font-weight:600}
+#sWall{font-weight:600;font-size:14px;margin-bottom:8px}
+.nud{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:4px 0}.nud span{font-size:12.5px;color:var(--mut);margin-right:2px}.nud span:nth-of-type(2){margin-left:8px}.nud button{min-width:38px;padding:4px 8px}
+.vars{display:grid;grid-template-columns:1fr 1fr;gap:6px}.vars button{display:grid;gap:1px;text-align:left;padding:8px 10px}.vars small{color:var(--mut);font-size:12px}.vars button.on{border-color:var(--acc);background:var(--soft);box-shadow:inset 0 0 0 1px var(--acc)}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.empty{font-size:13px;color:var(--mut);margin:8px 0 0}
+input[type=range]{width:100%;accent-color:#4b1d8f}
+.note[data-k=ok]{color:#2f7d4f}.note[data-k=err]{color:#b4233a}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+@media (max-width:760px){
+ #app{grid-template-columns:1fr}
+ #panel{position:fixed;left:0;right:0;bottom:0;height:62vh;border:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -6px 30px rgba(30,10,60,.18);transform:translateY(calc(100% - 56px));transition:transform .3s;z-index:5}
+ #panel.open{transform:none}
+ .ph{padding:10px 16px;min-height:56px}
+ .ph button{display:block}
+ #mini{width:150px;height:107px;top:10px;right:10px}
+ #help{display:none}
+ #joy{bottom:76px}
+}
+</style>
+<aside id="panel">
+  <div class="ph"><b>Heart&nbsp;&amp;&nbsp;Cherry</b><span>falpróba · Ráday u. 40.</span><button id="sheetBtn" class="sm pri">Panel</button></div>
+  <div class="pb">
+    <section>
+      <h2>Elrendezés</h2>
+      <div class="vars"><button data-var="v1"><b>1. változat</b><small>párok a padlós fotó szerint</small></button><button data-var="v2"><b>2. változat</b><small>Egyedül → Együtt</small></button></div>
+      <p class="note" id="varNote"></p>
+    </section>
+    <section>
+      <h2>Képek</h2>
+      <label class="drop" id="drop" for="file">+ Képek feltöltése<small>vagy húzd ide őket · a fájlnévben lévő méretet (pl. 60x90) beolvassa</small></label>
+      <input type="file" id="file" multiple accept="image/*" hidden>
+      <div id="tray"></div>
+      <p class="empty" id="trayEmpty">Még nincs kép. A méretet centiméterben add meg — ez lesz a nyomat valós mérete a falon.</p>
+    </section>
+    <section id="selSec" hidden>
+      <h2>Kijelölt kép</h2>
+      <div id="sWall"></div>
+      <div class="g2"><label>Szélesség (cm)<input id="sW" type="number" step="0.5" min="5"></label><label>Magasság (cm)<input id="sH" type="number" step="0.5" min="5"></label></div>
+      <label class="chk"><input type="checkbox" id="sLock" checked> arány zárva</label>
+      <div class="nud"><span>Labor</span><button data-sheet="60" aria-label="60 × 80 cm">60×80</button><button data-sheet="30" aria-label="30 × 40 cm">30×40</button></div>
+      <div class="nud"><span>Méret</span><button data-s="0.9" aria-label="kisebb">−10%</button><button data-s="1.1" aria-label="nagyobb">+10%</button><span>Mozgatás</span><button data-m="-5,0" aria-label="balra 5 cm">←</button><button data-m="0,5" aria-label="fel 5 cm">↑</button><button data-m="0,-5" aria-label="le 5 cm">↓</button><button data-m="5,0" aria-label="jobbra 5 cm">→</button></div>
+      <p class="note" style="margin:2px 0 10px">A képet a 3D-ben húzd a mozgatáshoz, a lila sarkait a méretezéshez. Billentyű: + / −.</p>
+      <div class="g2"><label>Keret<select id="sFrame"><option value="none">nincs</option><option value="black">fekete</option><option value="white">fehér</option><option value="oak">tölgy</option><option value="walnut">dió</option><option value="alu">alumínium</option></select></label><label>Keretszélesség (cm)<input id="sFw" type="number" step="0.5" min="0"></label></div>
+      <div class="g2"><label>Paszpartu (cm)<input id="sMat" type="number" step="0.5" min="0"></label><label>Mélység (cm)<input id="sFd" type="number" step="0.5" min="0.5"></label></div>
+      <div class="g2"><label>Középpont a padlótól (cm)<input id="sY" type="number" step="1"></label><label>Bal széle a fal bal végétől (cm)<input id="sX" type="number" step="1"></label></div>
+      <p class="meta" id="sInfo"></p>
+      <div class="btns"><button id="sLine">Középvonalra</button><button id="sCenter">Falon középre</button><button id="sDup">Másolat</button><button id="sDel" class="danger">Törlés</button></div>
+    </section>
+    <section>
+      <h2>Kiállítási felirat</h2>
+      <label class="lab">Cím<input id="tTitle" type="text"></label>
+      <label class="lab" style="margin-top:6px">Név<input id="tName" type="text"></label>
+      <label class="lab" style="margin-top:6px">Szöveg<textarea id="tBody" rows="7"></textarea></label>
+      <p class="note">A felirat a falon mozgatható és a sarkánál méretezhető, mint a képek.</p>
+    </section>
+    <section>
+      <h2>Tér</h2>
+      <div class="views"><button data-v="0">Bejárat</button><button data-v="1">Főterem</button><button data-v="2">Hátsó terem</button><button data-v="3">Galéria (fent)</button></div>
+      <label class="chk"><input type="checkbox" id="oSnap" checked> közös középvonal: <input id="oLine" type="number" value="150" step="1" style="width:70px;padding:3px 6px"> cm</label>
+      <label class="chk"><input type="checkbox" id="oFurn" checked> kék pad a hátsó teremben</label>
+      <label class="chk"><input type="checkbox" id="oEv" checked> galéria: DJ-pult, trombitás, büfé</label>
+      <label class="chk"><input type="checkbox" id="oAim" checked> a spotok a képekre fordulnak</label>
+      <label class="lab"><span>Látószög: <b id="fovV">70°</b></span><input type="range" id="oFov" min="30" max="110" step="1" value="70"></label>
+      <label class="lab"><span>Szemmagasság: <b id="eyeV">160 cm</b></span><input type="range" id="oEye" min="100" max="200" step="1" value="160"></label>
+      <label class="lab">Spotfény erőssége<input type="range" id="oLight" min="0" max="2" step="0.05" value="1"></label>
+      <p class="note">Méretek az Archicad alaprajzból és falnézetekből (cm). Belmagasság 4,96 m, galéria alatt 2,00 / 2,20 m.</p>
+    </section>
+    <section>
+      <h2>Mentés</h2>
+      <div class="btns"><button id="bShot" class="pri">Kép erről a nézetről</button><button id="bExp">Terv exportálása</button><label class="lab" style="display:inline"><button id="bImpBtn" type="button">Terv betöltése</button><input type="file" id="bImp" accept=".json,application/json" hidden></label><button id="bPreset">Bubu-terv visszaállítása</button><button id="bClr" class="danger">Minden törlése</button></div>
+      <p class="note" id="cloudNote">A terv ebben a böngészőben mentődik.</p>
+    </section>
+  </div>
+</aside>
+</div>
+
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const r1=v=>Math.round(v*10)/10;
+
+/* ---------- measured geometry, cm (x: east from the storefront, z: south from the long wall) ---------- */
+const H=496, MZ=240, EYE=160, RAD=24, TH=22;
+const P=[[0,0],[662,0],[662,-33],[901,-33],[901,380],[574,380],[574,521],[26,532],[26,294],[0,294]];
+const WN=['Bal hosszú fal','Kiszögellés (33 cm)','Hátsó terem – bal fal','Hátsó terem – szemközti fal','Hátsó terem – jobb fal','Lépcső melletti falszakasz','Lépcsős fal','Bejárat melletti fal','Kirakat melletti kiszögellés','Üvegportál'];
+const W=P.map((a,i)=>{const b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),d=[dx/L,dz/L];return{i,a,b,L,d,n:[-d[1],d[0]],name:WN[i],hang:i!==9}});
+const convex=k=>{const p=W[(k+W.length-1)%W.length].d,q=W[k].d;return p[0]*q[1]-p[1]*q[0]>0};
+const ST={x0:199,x1:503,z0:431,z1:521,n:13};
+const stairH=x=>clamp((x-ST.x0)/(ST.x1-ST.x0),0,1)*MZ;
+const wp=(w,u)=>[w.a[0]+w.d[0]*u,w.a[1]+w.d[1]*u];
+
+/* ---------- renderer & scene ---------- */
+const view=$('view');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=1.0;
+renderer.domElement.className='gl';view.prepend(renderer.domElement);renderer.domElement.tabIndex=0;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xdfe3e8);
+const camera=new THREE.PerspectiveCamera(70,1,0.05,80);camera.rotation.order='YXZ';
+const world=new THREE.Group();world.scale.setScalar(0.01);scene.add(world);
+const ANISO=renderer.capabilities.getMaxAnisotropy();
+
+const M=(c,r=.9,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r},o));
+const mWall=M(0xf4f3f0,.95),mWhite=M(0xf7f7f5,.8),mLil=M(0xc9a9ea,.55),mBlack=M(0x1b1a1d,.6),mFrameDark=M(0x1e252f,.5),mTrack=M(0xf2f2f2,.4),mCable=M(0x9a9a9a,.5);
+const wallMeshes=[],occ=[];
+function bx(x0,x1,y0,y1,z0,z1,mat,par=world){const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),mat);m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);par.add(m);return m}
+function tube(a,b,r,mat){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,A.distanceTo(B),10),mat);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());world.add(m);return m}
+function poly(pts,y,mat){const s=new THREE.Shape();pts.forEach(([x,z],i)=>i?s.lineTo(x,z):s.moveTo(x,z));const g=new THREE.ShapeGeometry(s);g.rotateX(Math.PI/2);const m=new THREE.Mesh(g,mat);m.position.y=y;world.add(m);return m}
+
+/* procedural textures from the photos: pale pine boards, light grey floor, lilac perforated door, street */
+function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t}
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const woodT=canvasTex(1024,1024,(g)=>{const rows=16,rh=64;for(let r=0;r<rows;r++){let x=-rnd()*400;while(x<1024){const len=260+rnd()*480,l=79+rnd()*7,h=37+rnd()*6,s=42+rnd()*16;g.fillStyle=`hsl(${h},${s}%,${l}%)`;g.fillRect(x,r*rh,len,rh);for(let k=0;k<9;k++){g.strokeStyle=`hsla(${h-5},${s}%,${l-16-rnd()*10}%,${.1+rnd()*.14})`;g.lineWidth=.6+rnd()*1.3;g.beginPath();const y0=r*rh+3+rnd()*(rh-6);g.moveTo(x,y0);for(let t=0;t<=len;t+=32)g.lineTo(x+t,y0+Math.sin((t+k*40)/110)*2.5);g.stroke()}if(rnd()<.6){g.fillStyle=`hsla(24,40%,${30+rnd()*18}%,.85)`;g.beginPath();g.ellipse(x+rnd()*len,r*rh+12+rnd()*40,1.6+rnd()*2.6,1.2+rnd()*1.8,0,0,7);g.fill()}g.fillStyle='rgba(115,88,58,.6)';g.fillRect(x,r*rh,1.6,rh);x+=len}g.fillStyle='rgba(110,84,56,.55)';g.fillRect(0,r*rh,1024,1.6)}},[1/200,1/200]);
+const greyT=canvasTex(512,512,(g)=>{g.fillStyle='#d3d4d3';g.fillRect(0,0,512,512);for(let i=0;i<9000;i++){const v=180+rnd()*50|0;g.fillStyle=`rgba(${v},${v},${v},.18)`;g.fillRect(rnd()*512,rnd()*512,1+rnd()*2,1+rnd()*2)}},[1/200,1/200]);
+const perfT=canvasTex(64,64,(g)=>{g.fillStyle='#c4a6e2';g.fillRect(0,0,64,64);g.fillStyle='#8e72ab';for(let y=4;y<64;y+=8)for(let x=4;x<64;x+=8){g.beginPath();g.arc(x+(y%16?4:0),y,1.7,0,7);g.fill()}},[10,26]);
+const streetT=canvasTex(1024,768,(g,w,h)=>{g.fillStyle='#d9d3c8';g.fillRect(0,0,w,h);for(let fl=0;fl<4;fl++)for(let i=0;i<9;i++){const x=40+i*110,y=60+fl*150;g.fillStyle='#ebe6dc';g.fillRect(x-8,y-8,76,116);g.fillStyle=fl%2?'#5d6670':'#4c545d';g.fillRect(x,y,60,100);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x+28,y,4,100)}g.fillStyle='#3d4a3f';g.fillRect(0,640,w,128);for(let i=0;i<6;i++){g.fillStyle=i%2?'#7d8f86':'#c9d6d0';g.fillRect(30+i*170,660,120,90)}});
+
+/* walls */
+W.forEach((w,k)=>{const eS=convex(k)?TH:0,eE=convex((k+1)%W.length)?TH:0,len=w.L+eS+eE,y0=w.i===9?460:0;
+  const m=new THREE.Mesh(new THREE.BoxGeometry(len,H-y0+1,TH),mWall);const c=(w.L+eE-eS)/2;
+  m.position.set(w.a[0]+w.d[0]*c-w.n[0]*TH/2,(H+y0)/2,w.a[1]+w.d[1]*c-w.n[1]*TH/2);m.rotation.y=Math.atan2(-w.d[1],w.d[0]);
+  m.userData.wall=k;world.add(m);wallMeshes.push(m);
+  if(w.hang){const s=new THREE.Mesh(new THREE.BoxGeometry(w.L,8,1.4),mWhite);const p=wp(w,w.L/2);s.position.set(p[0]+w.n[0]*.7,4,p[1]+w.n[1]*.7);s.rotation.y=m.rotation.y;world.add(s)}});
+/* floors & ceiling */
+poly(P,0,new THREE.MeshStandardMaterial({map:woodT,roughness:.75,side:THREE.DoubleSide}));
+const UNDER=[[512,0],[662,0],[662,-33],[901,-33],[901,380],[574,380],[574,522],[512,522]];
+const mGrey=new THREE.MeshStandardMaterial({map:greyT,roughness:.55,side:THREE.DoubleSide});
+poly(UNDER,.3,mGrey);poly(UNDER,MZ+.3,mGrey);
+poly(P,H,new THREE.MeshStandardMaterial({color:0xf6f6f4,roughness:1,side:THREE.DoubleSide}));
+/* mezzanine: 2.00 soffit, 2.20 back room, black edge */
+occ.push(bx(512,662,200,MZ,0,380,mWhite),bx(512,574,200,MZ,380,522,mWhite),bx(662,901,220,MZ,-33,380,mWhite),bx(507.5,512,214,MZ+1,0,522,mBlack));
+/* lilac stair, 13 risers, along the stair wall */
+{const run=(ST.x1-ST.x0)/ST.n,rise=MZ/ST.n;for(let i=0;i<ST.n;i++){const x=ST.x0+i*run,y=(i+1)*rise;occ.push(bx(x-2,x+run+1,y-4,y,ST.z0+5,ST.z1-5,mLil));occ.push(bx(x,x+1.5,y-rise,y-4,ST.z0+5,ST.z1-5,mLil))}
+ const s=new THREE.Shape();s.moveTo(ST.x0,0);s.lineTo(ST.x0+16,0);s.lineTo(ST.x1+9,MZ-14);s.lineTo(ST.x1+9,MZ+2);s.lineTo(ST.x0,26);s.lineTo(ST.x0,0);
+ for(const z of[ST.z0,ST.z1-5]){const g=new THREE.ExtrudeGeometry(s,{depth:5,bevelEnabled:false});const m=new THREE.Mesh(g,mLil);m.position.z=z;world.add(m);occ.push(m)}
+ const hr=x=>105+(x-ST.x0)*MZ/(ST.x1-ST.x0);
+ for(const z of[ST.z0+2,ST.z1-3]){tube([ST.x0,hr(ST.x0),z],[ST.x1+9,hr(ST.x1+9),z],2.4,mLil);tube([ST.x0+10,hr(ST.x0+10)-52,z],[ST.x1,hr(ST.x1)-52,z],2,mLil);for(const x of[ST.x0+8,350,ST.x1])tube([x,stairH(x)+12,z],[x,hr(x),z],2.2,mLil)}
+ const zx=514;for(const y of[MZ+105,MZ+70,MZ+35])tube([zx,y,0],[zx,y,ST.z0+2],y===MZ+105?2.4:2,mLil);
+ for(const z of[4,110,215,322,ST.z0+2])tube([zx,MZ,z],[zx,MZ+105,z],2.2,mLil)}
+/* storefront: black steel portal, door at the south end, transom band, upper glazing */
+{const gl=new THREE.MeshPhysicalMaterial({color:0xdde7ee,roughness:.05,transmission:0,transparent:true,opacity:.14});
+ const x=-4,fr=(z0,z1,y0,y1)=>bx(x-4,x+4,y0,y1,z0,z1,mFrameDark);
+ const gp=new THREE.Mesh(new THREE.PlaneGeometry(294,460),gl);gp.rotation.y=Math.PI/2;gp.position.set(x,230,147);world.add(gp);
+ fr(0,294,0,6);fr(0,294,217,223);bx(x-3,x+3,223,276,0,294,mFrameDark);fr(0,294,276,281);fr(0,294,454,460);
+ for(const z of[0,67,134,201,294])fr(z-3,z+3,0,223);fr(204,208,0,223);
+ for(let i=0;i<=6;i++)fr(i*49-3,i*49+3,276,460);bx(x+3,x+8,98,104,212,216,M(0xc0c0c0,.3,{metalness:.8}));
+ const st=new THREE.Mesh(new THREE.PlaneGeometry(2400,1500),new THREE.MeshBasicMaterial({map:streetT}));st.rotation.y=Math.PI/2;st.position.set(-800,620,150);world.add(st);
+ bx(-800,-8,-12,-2,-600,900,M(0x8d8f92,.95));}
+/* kitchen door (lilac perforated) + light switch by the entrance */
+{const w=W[3],p=wp(w,375.5);const d=new THREE.Mesh(new THREE.BoxGeometry(75,204,2),[mLil,mLil,mLil,mLil,new THREE.MeshStandardMaterial({map:perfT,roughness:.6}),mLil]);d.position.set(p[0]-1,102,p[1]);d.rotation.y=-Math.PI/2;world.add(d);
+ bx(898,901,0,212,302,306,mLil);bx(898,901,0,212,376,380,mLil);bx(898,901,204,212,302,380,mLil);
+ bx(26,27.5,118,170,300,308,mWhite);}
+
+/* furniture from the photos (toggle) */
+const furn=new THREE.Group();world.add(furn);
+{const v=M(0x1d3c9c,1);bx(690,740,0,42,95,295,v,furn).userData.box=[690,740,95,295];
+}
+
+/* event on the mezzanine, facing the entrance: DJ booth, trumpeter's spot, self-service food & drink counter (toggle) */
+const ev=new THREE.Group();world.add(ev);
+{const Y=MZ,blk=M(0x18181a,.5),dk=M(0x2b2b30,.35),sil=M(0xb8bcc2,.3,{metalness:.7}),gold=M(0xd2a23c,.28,{metalness:.85}),wood=M(0xc9a676,.6),fig=M(0x5d5866,.85),rug=M(0x3a2d4c,.95),glass=M(0xcfe3e6,.1,{transparent:true,opacity:.55}),bott=M(0x2f5a3a,.25);
+ const cyl=(rt,rb,h,x,y,z,mat)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,20),mat);m.position.set(x,y+h/2,z);ev.add(m);return m};
+ const person=(x,z)=>{cyl(13,11,84,x,Y,z,fig);cyl(19,15,62,x,Y+84,z,fig);const h=new THREE.Mesh(new THREE.SphereGeometry(11,20,14),fig);h.position.set(x,Y+160,z);ev.add(h)};
+ /* DJ table at the railing, moved north so the walkway from the stair stays free; DJ behind it looking at the entrance */
+ bx(530,590,Y,Y+92,120,260,blk,ev);
+ for(const z of[145,235]){bx(542,578,Y+92,Y+95,z-19,z+19,dk,ev);cyl(15,15,1.5,560,Y+95,z,sil)}
+ bx(545,575,Y+92,Y+99,172,208,dk,ev);bx(580,586,Y+92,Y+116,166,214,dk,ev);
+ person(626,190);ev.userData.boxes=[[530,590,120,260],[612,640,176,204]];
+ /* trumpeter's spot in the north corner at the railing, music stand at the side */
+ cyl(40,40,1,575,Y,42,rug);person(585,42);
+ {const t=cyl(2.2,2.2,48,0,0,0,gold);t.rotation.z=Math.PI/2;t.position.set(558,Y+151,42);const bl=cyl(7,2.5,9,0,0,0,gold);bl.rotation.z=Math.PI/2;bl.position.set(531,Y+151,42)}
+ tube([608,Y,84],[608,Y+110,84],1.3,dk);{const d=bx(598,618,Y+108,Y+130,82,85,dk,ev);d.rotation.x=-.35}
+ ev.userData.boxes.push([535,620,2,90]);
+ /* self-service food & drink counter along the back wall */
+ bx(840,899,Y,Y+88,60,300,mWhite,ev);bx(836,899,Y+88,Y+91,56,304,wood,ev);ev.userData.boxes.push([836,899,56,304]);
+ for(let i=0;i<7;i++){cyl(3.6,3.6,24,860+(i%2)*10,Y+91,72+i*9,bott);cyl(1.4,1.4,8,860+(i%2)*10,Y+115,72+i*9,bott)}
+ for(let i=0;i<12;i++)cyl(3,2.4,10,858+(i%3)*9,Y+91,140+Math.floor(i/3)*9,glass);
+ for(const z of[200,240,275]){cyl(14,12,2,866,Y+91,z,mWhite);cyl(9,10,6,866,Y+93,z,M([0xc8743c,0x9dbb6a,0xe0c27a][(z/40|0)%3],.7))}
+}
+/* lighting: soft fill + white track spots measured from the plan */
+scene.add(new THREE.HemisphereLight(0xffffff,0xd9d2c6,1.5));scene.add(new THREE.AmbientLight(0xffffff,1.25));
+const sun=new THREE.DirectionalLight(0xfff6ea,.35);sun.position.set(-6,4,1.5);scene.add(sun);
+const spots=[];
+function track(x0,x1,z,y,xs,def,hang){bx(x0,x1,y,y+3.5,z-2,z+2,mTrack);if(hang)for(const x of[x0+15,x1-15])tube([x,y+3,z],[x,H,z],.25,mCable);
+ for(const x of xs){const grp=new THREE.Group();grp.position.set(x,y-7,z);world.add(grp);bx(-2,2,0,7,-2,2,mTrack,grp);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.2,17,16),mTrack);body.rotation.x=Math.PI/2;body.position.z=4;const head=new THREE.Group();head.add(body);grp.add(head);
+  const L=new THREE.SpotLight(0xfff2df,0,0,.4,.9,2);const tgt=new THREE.Object3D();world.add(tgt);L.target=tgt;world.add(L);
+  spots.push({x,y:y-7,z,head,L,tgt,def:def(x),zone:hang?'main':y>400?'mezz':'back'})}}
+track(72,481,148,404,[102,180,250,317,389,464],x=>[x,150,0],true);
+track(72,481,371,404,[97,148,219,327,393,466],x=>[x,150,521],true);
+track(700,830,98,214,[733,777],x=>[x,130,-33],false);
+track(700,830,254,214,[722,805],x=>[x,130,380],false);
+track(560,880,170,484,[610,720,830],x=>[x,370,-33],false);
+const lightK=()=>+$('oLight').value;
+
+/* ---------- state ---------- */
+const imgs=new Map();let pics=[];const groups=new Map();let sel=null,placing=null,lastStyle={frame:'none',fw:2.5,mat:0,fd:3};
+const set={line:150,snap:true,furn:true,aim:true,light:1,fov:70,eye:160};
+const picRoot=new THREE.Group();world.add(picRoot);
+const texLoader=new THREE.TextureLoader();
+const vids=[];function vidTex(im){const v=document.createElement('video');v.src=window.__res?window.__res(im.vsrc):im.vsrc;v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.preload='auto';v.setAttribute('playsinline','');v.play().catch(()=>{});vids.push(v);const t=new THREE.VideoTexture(v);t.colorSpace=THREE.SRGBColorSpace;return t}
+addEventListener('pointerdown',()=>vids.forEach(v=>v.paused&&v.play().catch(()=>{})));
+function texOf(im){if(!im.tex&&im.vsrc){im.tex=vidTex(im);return im.tex}if(!im.tex){im.tex=texLoader.load(im.data,()=>{});im.tex.colorSpace=THREE.SRGBColorSpace;im.tex.anisotropy=ANISO}return im.tex}
+const FR={black:M(0x151515,.45),white:M(0xf3f2ee,.5),oak:M(0xc9a676,.6),walnut:M(0x4e3526,.55),alu:M(0xb9bdc2,.3,{metalness:.7})};
+const mMat=M(0xfaf9f5,.85),mEdge=M(0xeeeeea,.8),mHd=new THREE.MeshBasicMaterial({color:0x7d3cf0,depthTest:false,transparent:true});
+const outer=p=>{const f=p.frame==='none'?0:p.fw;return[p.w+2*p.mat+2*f,p.h+2*p.mat+2*f]};
+function buildPic(p,ghost){const im=imgs.get(p.img),g=new THREE.Group(),f=p.frame==='none'?0:p.fw,[ow,oh]=outer(p),fd=Math.max(.5,p.fd);
+ const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.userData.pic=p.id;g.add(m);return m};
+ if(f>0){const fm=FR[p.frame];add(new THREE.BoxGeometry(ow,f,fd),fm,0,(oh-f)/2,fd/2);add(new THREE.BoxGeometry(ow,f,fd),fm,0,-(oh-f)/2,fd/2);add(new THREE.BoxGeometry(f,oh-2*f,fd),fm,(ow-f)/2,0,fd/2);add(new THREE.BoxGeometry(f,oh-2*f,fd),fm,-(ow-f)/2,0,fd/2)}
+ const front=f>0?Math.max(.3,fd-1.2):fd;
+ if(!(im&&(im.text||im.alpha)))add(new THREE.BoxGeometry(ow-2*f,oh-2*f,front),im&&im.video?FR.black:(p.mat>0||p.fit)?mMat:mEdge,0,0,front/2);
+ let iw=p.w,ih=p.h;const asp=im&&(im.vasp||(p.fit&&im.pw?im.ph/im.pw:0));if(asp){if(p.h/p.w>asp)ih=p.w*asp;else iw=p.h/asp}
+ const im_=new THREE.MeshStandardMaterial({map:im?texOf(im):null,color:im?0xffffff:0x999999,roughness:im&&im.video?.25:.5});if(im&&(im.text||im.alpha)){im_.transparent=true;im_.alphaTest=.04;im_.roughness=.9}if(im&&im.video){im_.emissive=new THREE.Color(0xffffff);im_.emissiveMap=texOf(im);im_.emissiveIntensity=.85}
+ add(new THREE.PlaneGeometry(iw,ih),im_,0,0,front+.06);
+ if(ghost)g.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.6;o.material.depthWrite=false}});
+ const ol=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(ow+5,oh+5,fd+1)),new THREE.LineBasicMaterial({color:0x7d3cf0,depthTest:false,transparent:true}));ol.position.z=fd/2;ol.renderOrder=9;ol.raycast=()=>{};ol.visible=false;ol.name='ol';g.add(ol);
+ if(!ghost)[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx,sy],i)=>{const h=new THREE.Mesh(new THREE.BoxGeometry(10,10,1),mHd);h.position.set(sx*(ow/2+2.5),sy*(oh/2+2.5),fd+1);h.renderOrder=10;h.userData.pic=p.id;h.userData.hd=i;h.visible=false;h.name='hd';g.add(h)});
+ return g}
+const showSel=(g,on)=>g.children.forEach(c=>{if(c.name==='ol'||c.name==='hd')c.visible=on});
+function place(g,p){const w=W[p.wall],[x,z]=wp(w,p.u);g.position.set(x+w.n[0]*.2,p.y,z+w.n[1]*.2);g.rotation.y=Math.atan2(w.n[0],w.n[1])}
+function band(p,y=p.y){const w=W[p.wall],[x]=wp(w,p.u);if(x<508)return[0,H];const sb=x<662?200:220;return y<(sb+MZ)/2?[0,sb]:[MZ,H]}
+function clampPic(p){const w=W[p.wall],[ow,oh]=outer(p);p.u=ow>=w.L?w.L/2:clamp(p.u,ow/2,w.L-ow/2);const[lo,hi]=band(p);p.y=oh+4>=hi-lo?(lo+hi)/2:clamp(p.y,lo+oh/2+2,hi-oh/2-2)}
+function rebuild(p){const old=groups.get(p.id);if(old){picRoot.remove(old);old.traverse(o=>o.geometry&&o.geometry.dispose())}const g=buildPic(p);place(g,p);picRoot.add(g);groups.set(p.id,g);showSel(g,sel===p.id)}
+function commit(p){if(p){clampPic(p);rebuild(p)}aimSpots();renderSel();renderTray();save()}
+
+/* spots turn toward the pictures (greedy, nearest facing spot); unused ones wash the walls */
+function aimSpots(){const k=lightK(),free=new Set(spots);const tgt=new Map();
+ if($('oAim').checked){const ps=[...pics].sort((a,b)=>outer(b)[0]*outer(b)[1]-outer(a)[0]*outer(a)[1]);
+  for(const p of ps){const w=W[p.wall],[x,z]=wp(w,p.u),deep=x>=640&&p.y<220,mez=x>=508&&p.y>MZ,ok=s=>s.zone==='back'?deep:s.zone==='mezz'?mez:!deep;
+   const c=[...free].filter(s=>ok(s)&&((s.x-x)*w.n[0]+(s.z-z)*w.n[1])>35).sort((a,b)=>Math.hypot(a.x-x,a.z-z,a.y-p.y)-Math.hypot(b.x-x,b.z-z,b.y-p.y));
+   const need=outer(p)[0]>140?2:1;for(let i=0;i<need&&c[i];i++){free.delete(c[i]);tgt.set(c[i],[x+w.d[0]*(need>1?(i?1:-1)*outer(p)[0]/4:0),p.y,z])}}}
+ for(const s of spots){const t=tgt.get(s)||s.def,lit=tgt.has(s);s.tgt.position.set(...t);s.L.position.set(s.x,s.y,s.z);
+  const d=new THREE.Vector3(t[0]-s.x,t[1]-s.y,t[2]-s.z);s.L.position.addScaledVector(d.clone().normalize(),12);s.head.lookAt(s.head.getWorldPosition(new THREE.Vector3()).add(d.multiplyScalar(.01)));
+  const dist=d.length();s.L.angle=lit?.34:.55;s.L.intensity=k*(lit?9:3.5)*(s.zone==='back'?.4:1)}}
+
+/* ---------- player, collisions, stairs ---------- */
+const pl={x:70,z:240,f:0,yaw:-Math.PI/2,pitch:-.02};
+const VIEWS=[[70,250,0,-Math.PI/2+.25,-.03],[480,300,0,Math.PI/2+.25,.02],[600,170,0,-Math.PI/2,-.05],[760,200,MZ,Math.PI/2+.2,-.15]];
+const segs=W.map(w=>({a:w.a,b:w.b,on:()=>true}));
+segs.push({a:[512,0],b:[512,ST.z0],on:f=>f>120},{a:[ST.x0,ST.z0],b:[ST.x1,ST.z0],on:f=>f>25});
+(ev.userData.boxes||[]).forEach(([x0,x1,z0,z1])=>[[x0,z0,x1,z0],[x1,z0,x1,z1],[x1,z1,x0,z1],[x0,z1,x0,z0]].forEach(q=>segs.push({a:[q[0],q[1]],b:[q[2],q[3]],on:f=>set.ev!==false&&f>200})));
+furn.children.forEach(m=>{const b=m.userData.box;if(!b)return;const[x0,x1,z0,z1]=b;[[x0,z0,x1,z0],[x1,z0,x1,z1],[x1,z1,x0,z1],[x0,z1,x0,z0]].forEach(q=>segs.push({a:[q[0],q[1]],b:[q[2],q[3]],on:f=>set.furn&&f<80}))});
+function inPoly(x,z){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,zi]=P[i],[xj,zj]=P[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c}
+function surf(x,z,f){if(x>=ST.x0&&x<ST.x1&&z>=ST.z0&&z<=ST.z1){const h=stairH(x);return h<=f+45?h:null}
+ let best=0;if((x>=512||(x>=ST.x1&&z>=ST.z0))&&MZ<=f+45)best=MZ;return best}
+function push(x,z,f){for(let it=0;it<3;it++)for(const s of segs){if(!s.on(f))continue;const[ax,az]=s.a,[bx_,bz]=s.b,dx=bx_-ax,dz=bz-az,t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),0,1),px=ax+dx*t,pz=az+dz*t,ex=x-px,ez=z-pz,d=Math.hypot(ex,ez);if(d<RAD&&d>1e-6){x=px+ex/d*RAD;z=pz+ez/d*RAD}}return[x,z]}
+function move(dx,dz){const tryM=(nx,nz)=>{[nx,nz]=push(nx,nz,pl.f);if(!inPoly(nx,nz))return false;const h=surf(nx,nz,pl.f);if(h===null)return false;pl.x=nx;pl.z=nz;pl.tf=h;return true};
+ if(!tryM(pl.x+dx,pl.z+dz)&&!tryM(pl.x+dx,pl.z))tryM(pl.x,pl.z+dz)}
+function goView(i){const v=VIEWS[i];[pl.x,pl.z,pl.f,pl.yaw,pl.pitch]=v;pl.tf=v[2]}
+goView(0);
+
+/* ---------- input ---------- */
+const keys=new Set();let joy=[0,0];
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;keys.add(e.code);if(e.code==='Escape'){setPlacing(null);select(null)}if((e.code==='Delete'||e.code==='Backspace')&&sel){delPic(sel);e.preventDefault()}if(sel&&(e.key==='+'||e.key==='='||e.key==='-')){scaleSel(e.key==='-'?.95:1.05)}if(e.code.startsWith('Arrow'))e.preventDefault();hideHelp()});
+addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function cast(e){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera)}
+function wallHit(){const h=ray.intersectObjects([...wallMeshes,...occ,...(set.furn?furn.children:[])],false)[0];if(!h||h.object.userData.wall==null)return null;const w=W[h.object.userData.wall];if(!w.hang)return null;const x=h.point.x*100,z=h.point.z*100;return{wall:w.i,u:(x-w.a[0])*w.d[0]+(z-w.a[1])*w.d[1],y:h.point.y*100}}
+function picHit(){for(const h of ray.intersectObjects([picRoot,...wallMeshes,...occ],true)){if(!h.object.visible)continue;const u=h.object.userData;return u.pic&&u.pic!=='ghost'?{id:u.pic,hd:u.hd}:null}return null}
+let drag=null;const cv=renderer.domElement;
+cv.addEventListener('pointerdown',e=>{if(drag)return;cv.focus();cast(e);const hit=(placing||window.__VIEW)?null:picHit(),id=hit&&hit.id;drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,pic:id,hd:hit?hit.hd:undefined};
+ if(id){select(id);const p=pics.find(q=>q.id===id),h=wallHit();drag.w0=p.w;drag.h0=p.h;drag.off=h&&h.wall===p.wall?[p.u-h.u,p.y-h.y]:[0,0]}cv.setPointerCapture(e.pointerId);hideHelp()});
+cv.addEventListener('pointermove',e=>{if(placing&&!drag){cast(e);ghostTo(wallHit())}else if(!drag&&e.pointerType==='mouse'&&!window.__VIEW){cast(e);const h=picHit();cv.style.cursor=h?(h.hd!=null?(h.hd%2?'nesw-resize':'nwse-resize'):'grab'):''}if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;
+ if(drag.pic&&drag.moved){cast(e);const h=wallHit(),p=pics.find(q=>q.id===drag.pic);
+  if(drag.hd!=null){if(h&&h.wall===p.wall){const f=p.frame==='none'?0:p.fw,ex=2*(p.mat+f)+5,nw=Math.max(5,2*Math.abs(h.u-p.u)-ex),nh=Math.max(5,2*Math.abs(h.y-p.y)-ex),w0=drag.w0,h0=drag.h0;
+   if($('sLock').checked){const k=(nw*w0+nh*h0)/(w0*w0+h0*h0);p.w=Math.max(5,w0*k);p.h=p.w*h0/w0}else{p.w=nw;p.h=nh}clampPic(p);rebuild(p);renderSel();toast(`${r1(p.w)} × ${r1(p.h)} cm`)}return}
+  if(h){if(h.wall!==p.wall){p.wall=h.wall;drag.off=[0,0]}p.u=h.u+drag.off[0];p.y=h.y+drag.off[1];if(set.snap){const ly=lineY(p,p.y);if(Math.abs(p.y-ly)<12)p.y=ly}clampPic(p);place(groups.get(p.id),p);renderSel()}return}
+ if(!drag.pic){pl.yaw+=dx*.0042;pl.pitch=clamp(pl.pitch+dy*.0042,-1.35,1.35);drag.x=e.clientX;drag.y=e.clientY}
+ if(placing){cast(e);ghostTo(wallHit())}});
+const endDrag=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
+ if(d.pic&&d.moved){const p=pics.find(q=>q.id===d.pic);if(d.hd!=null){const im=imgs.get(p.img);im.w=p.w;im.h=p.h;idb('imgs','put',strip(im))}commit(p);return}
+ if(!d.moved){cast(e);if(placing){const h=wallHit();if(h)addPic(placing,h);else toast('Ide nem lehet képet tenni — válassz egy falat.')}else if(!d.pic)select(null)}};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',e=>{drag=null});
+function setFov(v){set.fov=clamp(Math.round(v),30,110);camera.fov=set.fov;camera.updateProjectionMatrix();$('oFov').value=set.fov;$('fovV').textContent=set.fov+'°'}
+cv.addEventListener('wheel',e=>{e.preventDefault();setFov(set.fov+e.deltaY*.03);save()},{passive:false});
+/* joystick for touch */
+{const j=$('joy'),k=j.firstElementChild;if(matchMedia('(pointer:coarse)').matches){j.style.display='block';$('help').textContent='Joystick: séta · húzás: körbenézés · kép: húzd, a sarkát méretezd'}
+ let jid=null;const upd=e=>{const r=j.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let x=(e.clientX-cx)/(r.width/2),y=(e.clientY-cy)/(r.height/2);const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}joy=[x,y];k.style.transform=`translate(${x*34}px,${y*34}px)`};
+ j.addEventListener('pointerdown',e=>{jid=e.pointerId;j.setPointerCapture(jid);upd(e);hideHelp()});j.addEventListener('pointermove',e=>{if(e.pointerId===jid)upd(e)});
+ const end=e=>{if(e.pointerId!==jid)return;jid=null;joy=[0,0];k.style.transform=''};j.addEventListener('pointerup',end);j.addEventListener('pointercancel',end)}
+let helpT=setTimeout(hideHelp,12000);function hideHelp(){$('help').style.opacity=0}
+let toastT;function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>el.style.opacity=0,2600)}
+
+/* ---------- pictures: add / select / edit ---------- */
+const uid=()=>Math.random().toString(36).slice(2,10);
+function lineY(p,y){const w=W[p.wall],[x]=wp(w,p.u);return(x>=508&&y>MZ-10?MZ:0)+set.line}
+function addPic(imgId,h){const im=imgs.get(imgId),p={id:uid(),img:imgId,wall:h.wall,u:h.u,y:h.y,w:im.w,h:im.h,...lastStyle,fit:!(im.video||im.text||im.alpha)};if(set.snap)p.y=lineY(p,h.y);pics.push(p);setPlacing(null);select(p.id);commit(p);toast(`${im.name} a falon: ${r1(p.w)} × ${r1(p.h)} cm`)}
+let ghost=null;
+function setPlacing(id){placing=id;if(ghost){picRoot.remove(ghost);ghost=null}$('banner').style.display=id?'flex':'none';if(id){const im=imgs.get(id);$('bannerTxt').textContent=`Kattints a falra: ${im.name} (${r1(im.w)} × ${r1(im.h)} cm)`;ghost=buildPic({id:'ghost',img:id,w:im.w,h:im.h,...lastStyle},true);ghost.visible=false;picRoot.add(ghost);if(innerWidth<=760)$('panel').classList.remove('open')}}
+function ghostTo(h){if(!ghost)return;if(!h){ghost.visible=false;return}const im=imgs.get(placing),p={wall:h.wall,u:h.u,y:h.y,w:im.w,h:im.h,...lastStyle};if(set.snap)p.y=lineY(p,h.y);clampPic(p);place(ghost,p);ghost.visible=true}
+$('bannerX').onclick=()=>setPlacing(null);
+function select(id){sel=id;groups.forEach((g,k)=>showSel(g,k===id));renderSel()}
+function delPic(id){const g=groups.get(id);if(g)picRoot.remove(g);groups.delete(id);pics=pics.filter(p=>p.id!==id);if(sel===id)sel=null;commit()}
+const SF={sW:'w',sH:'h',sFw:'fw',sMat:'mat',sFd:'fd'};
+function renderSel(){const p=pics.find(q=>q.id===sel);$('selSec').hidden=!p;if(!p)return;const w=W[p.wall],[ow,oh]=outer(p),[lo]=band(p),act=document.activeElement;
+ $('sWall').textContent=w.name+(lo?' · galéria szint':'')+` · ${Math.round(w.L)} cm széles`;
+ for(const k in SF)if(act!==$(k))$(k).value=r1(p[SF[k]]);if(act!==$('sFrame'))$('sFrame').value=p.frame;
+ if(act!==$('sY'))$('sY').value=Math.round(p.y-lo);if(act!==$('sX'))$('sX').value=Math.round(p.u-ow/2);
+ const same=pics.filter(q=>q!==p&&q.wall===p.wall),L=same.filter(q=>q.u<p.u).map(q=>p.u-ow/2-(q.u+outer(q)[0]/2)),R=same.filter(q=>q.u>p.u).map(q=>q.u-outer(q)[0]/2-(p.u+ow/2));
+ const gap=a=>a.length?Math.round(Math.min(...a))+' cm':'—';
+ $('sInfo').innerHTML=`Külső méret: <b>${r1(ow)} × ${r1(oh)} cm</b><br>Alsó éle: <b>${Math.round(p.y-lo-oh/2)} cm</b>, felső éle: <b>${Math.round(p.y-lo+oh/2)} cm</b><br>Jobb széle a fal jobb végétől: <b>${Math.round(w.L-p.u-ow/2)} cm</b><br>Hézag a szomszédig: bal ${gap(L)}, jobb ${gap(R)}`}
+for(const k in SF)$(k).addEventListener('input',()=>{const p=pics.find(q=>q.id===sel);if(!p)return;const v=parseFloat($(k).value);if(!(v>=0))return;const f=SF[k];
+ if($('sLock').checked&&(f==='w'||f==='h')){const r=p.h/p.w;if(f==='w'){p.w=Math.max(1,v);p.h=p.w*r;$('sH').value=r1(p.h)}else{p.h=Math.max(1,v);p.w=p.h/r;$('sW').value=r1(p.w)}}else p[f]=v;
+ if(f!=='w'&&f!=='h')lastStyle[f]=v;commit(p)});
+$('sFrame').onchange=()=>{const p=pics.find(q=>q.id===sel);if(!p)return;p.frame=$('sFrame').value;lastStyle.frame=p.frame;if(p.frame!=='none'&&!(p.fw>0)){p.fw=2.5;lastStyle.fw=2.5}commit(p)};
+$('sY').addEventListener('input',()=>{const p=pics.find(q=>q.id===sel),v=parseFloat($('sY').value);if(!p||isNaN(v))return;p.y=band(p)[0]+v;commit(p)});
+$('sX').addEventListener('input',()=>{const p=pics.find(q=>q.id===sel),v=parseFloat($('sX').value);if(!p||isNaN(v))return;p.u=v+outer(p)[0]/2;commit(p)});
+$('sLine').onclick=()=>{const p=pics.find(q=>q.id===sel);if(p){p.y=band(p)[0]+set.line;commit(p)}};
+$('sCenter').onclick=()=>{const p=pics.find(q=>q.id===sel);if(p){p.u=W[p.wall].L/2;commit(p)}};
+$('sDup').onclick=()=>{const p=pics.find(q=>q.id===sel);if(!p)return;const q={...p,id:uid(),u:p.u+outer(p)[0]+20};pics.push(q);select(q.id);commit(q)};
+$('sDel').onclick=()=>sel&&delPic(sel);
+function scaleSel(k){const p=pics.find(q=>q.id===sel);if(!p)return;p.w=Math.max(5,p.w*k);p.h=Math.max(5,p.h*k);commit(p);toast(`${r1(p.w)} × ${r1(p.h)} cm`)}
+document.querySelectorAll('.nud button').forEach(b=>b.onclick=()=>{const p=pics.find(q=>q.id===sel);if(!p)return;if(b.dataset.sheet){const im=imgs.get(p.img),s=+b.dataset.sheet,land=im&&im.pw>im.ph;p.fit=true;p.w=land?s*4/3:s;p.h=land?s:s*4/3;commit(p);toast(`Lap: ${r1(p.w)} × ${r1(p.h)} cm`);return}if(b.dataset.s)return scaleSel(+b.dataset.s);const[dx,dy]=b.dataset.m.split(',').map(Number);p.u+=dx;p.y+=dy;commit(p)});
+
+/* ---------- image tray ---------- */
+function renderTray(){const t=$('tray');$('trayEmpty').hidden=imgs.size>0;const act=document.activeElement&&document.activeElement.closest('.ti');
+ if(act&&t.contains(act)){for(const el of t.children){const n=pics.filter(p=>p.img===el.dataset.id).length;el.querySelector('.cnt').textContent=n?`${n}× a falon`:''}return}
+ t.innerHTML=[...imgs.values()].map(im=>{const n=pics.filter(p=>p.img===im.id).length;return`<div class="ti" data-id="${esc(im.id)}"><img src="${im.thumb}" alt=""><div><div class="nm">${esc(im.name)}</div><div class="sz"><input type="number" step="0.5" data-k="w" value="${r1(im.w)}" aria-label="szélesség cm">×<input type="number" step="0.5" data-k="h" value="${r1(im.h)}" aria-label="magasság cm">cm</div><div class="act"><button class="sm pri" data-a="place">Falra</button><span class="cnt">${n?n+'× a falon':''}</span><button class="sm" data-a="del" aria-label="kép törlése">×</button></div></div></div>`}).join('')}
+$('tray').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.ti').dataset.id;
+ if(b.dataset.a==='place')setPlacing(id);
+ if(b.dataset.a==='del'){if(b.dataset.sure){pics.filter(p=>p.img===id).forEach(p=>{const g=groups.get(p.id);g&&picRoot.remove(g);groups.delete(p.id)});pics=pics.filter(p=>p.img!==id);imgs.delete(id);idb('imgs','delete',id);if(placing===id)setPlacing(null);sel=null;commit()}else{b.dataset.sure=1;b.textContent='Biztos?';setTimeout(()=>{b.textContent='×';delete b.dataset.sure},2500)}}});
+$('tray').addEventListener('input',e=>{const i=e.target;if(!i.dataset.k)return;const im=imgs.get(i.closest('.ti').dataset.id),v=parseFloat(i.value);if(!(v>0))return;const r=im.ph/im.pw;
+ if(i.dataset.k==='w'){im.w=v;im.h=v*r}else{im.h=v;im.w=v/r}const o=i.parentElement.querySelector(`[data-k=${i.dataset.k==='w'?'h':'w'}]`);o.value=r1(i.dataset.k==='w'?im.h:im.w);
+ pics.filter(p=>p.img===im.id).forEach(p=>{p.w=im.w;p.h=im.h;clampPic(p);rebuild(p)});aimSpots();renderSel();idb('imgs','put',strip(im));save()});
+const strip=im=>({id:im.id,name:im.name,data:im.data,thumb:im.thumb,pw:im.pw,ph:im.ph,w:im.w,h:im.h,video:!!im.video,text:im.text||null,vsrc:im.vsrc||null,vasp:im.vasp||null,alpha:!!im.alpha,src:im.src||null});
+async function addFiles(files){for(const f of files){if(!f.type.startsWith('image/'))continue;try{const bmp=await createImageBitmap(f),s=Math.min(1,2048/Math.max(bmp.width,bmp.height));
+ const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);const data=c.toDataURL('image/jpeg',.9);
+ const t=document.createElement('canvas'),ts=120/Math.max(c.width,c.height);t.width=c.width*ts;t.height=c.height*ts;t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+ const name=f.name.replace(/\.[^.]+$/,''),asp=bmp.height/bmp.width;let w,h;const m=name.match(/(\d+(?:[.,]\d+)?)\s*[x×X*]\s*(\d+(?:[.,]\d+)?)/);
+ if(m){let a=parseFloat(m[1].replace(',','.')),b=parseFloat(m[2].replace(',','.'));if((a>b)!==(bmp.width>bmp.height)&&Math.abs(a-b)>1)[a,b]=[b,a];if(a>=5&&a<=600){w=a;h=a*asp}}
+ if(!w){if(asp>1){h=50;w=50/asp}else{w=50;h=50*asp}}
+ const im={id:uid(),name,data,thumb:t.toDataURL('image/jpeg',.8),pw:c.width,ph:c.height,w,h};imgs.set(im.id,im);idb('imgs','put',strip(im))}catch(err){toast('Ezt a fájlt nem sikerült beolvasni: '+f.name)}}renderTray();save()}
+$('file').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('on')});addEventListener('dragleave',()=>$('drop').classList.remove('on'));
+addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('on');addFiles([...e.dataTransfer.files])});
+
+/* ---------- settings ---------- */
+$('oSnap').onchange=()=>{set.snap=$('oSnap').checked;save()};
+$('oLine').oninput=()=>{const v=parseFloat($('oLine').value);if(v>20&&v<400){set.line=v;save()}};
+$('oFurn').onchange=()=>{set.furn=$('oFurn').checked;furn.visible=set.furn;save()};
+$('oEv').onchange=()=>{set.ev=$('oEv').checked;ev.visible=set.ev;save()};
+$('oAim').onchange=()=>{set.aim=$('oAim').checked;aimSpots();save()};
+$('oLight').oninput=()=>{set.light=lightK();aimSpots();save()};
+$('oFov').oninput=()=>{setFov(+$('oFov').value);save()};
+$('oEye').oninput=()=>{set.eye=+$('oEye').value;$('eyeV').textContent=set.eye+' cm';save()};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{goView(+b.dataset.v);if(innerWidth<=760)$('panel').classList.remove('open')});
+document.querySelectorAll('[data-vv]').forEach(b=>b.onclick=()=>goView(+b.dataset.vv));
+$('sheetBtn').onclick=()=>$('panel').classList.toggle('open');
+
+/* ---------- persistence: IndexedDB in this browser ---------- */
+let dbp=null;function db(){return dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('hc-gallery-3d',1);r.onupgradeneeded=()=>{r.result.createObjectStore('imgs',{keyPath:'id'});r.result.createObjectStore('kv')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))}
+async function idb(store,op,...a){try{const d=await db();return await new Promise((res,rej)=>{const t=d.transaction(store,op==='get'||op==='getAll'?'readonly':'readwrite'),r=t.objectStore(store)[op](...a);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch(e){return null}}
+let variants=null;const VNOTE={v1:'A mostani elrendezés: a párok a padlón kirakott sorrend szerint, a galéria két falát is használva.',v2:'Főterem: egyedül – nézők, a nagy képek ott, ahonnan 4–5 m-ről is láthatók. Hátsó terem: együtt – testek, lábak, párok, és az összes videó közelről. A cím mellett nyitóképként a fóliába bújt figurák. Fent csak a galérián állók szemmagasságában.'};
+const clonePics=a=>JSON.parse(JSON.stringify(a));
+function renderVariants(){document.querySelectorAll('[data-var]').forEach(b=>{b.classList.toggle('on',!!variants&&variants.active===b.dataset.var);b.disabled=!variants||!variants[b.dataset.var]});$('varNote').textContent=variants?VNOTE[variants.active]||'':''}
+async function initVariants(){variants=await idb('kv','get','variants');if(!variants)variants={active:'v1',v1:{pics:clonePics(pics)}};
+ if(!variants.v2){try{const j=await(await fetch('bubu-alt.json')).json();variants.v2={pics:j.pics.filter(p=>imgs.has(p.img))}}catch(e){}}
+ await idb('kv','put',variants,'variants');renderVariants()}
+function switchVariant(k){if(!variants||variants.active===k||!variants[k])return;variants[variants.active]={pics:clonePics(pics)};variants.active=k;
+ applyLayout({pics:clonePics(variants[k].pics),set:{...set},lastStyle:{...lastStyle}});save();renderVariants();toast(k==='v1'?'1. változat':'2. változat: Egyedül → Együtt')}
+document.querySelectorAll('[data-var]').forEach(b=>b.onclick=()=>switchVariant(b.dataset.var));
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{idb('kv','put',{pics,set,lastStyle},'layout');idb('kv','put',Date.now(),'localAt');if(variants){variants[variants.active]={pics:clonePics(pics)};idb('kv','put',variants,'variants')}schedulePush()},400)}
+function syncTitleUI(){const im=imgs.get('wt'),t=im&&im.text;for(const[k,f]of[['tTitle','title'],['tName','name'],['tBody','body']]){const e=$(k);e.disabled=!t;if(t&&document.activeElement!==e)e.value=t[f]||''}}
+let titleT;['tTitle','tName','tBody'].forEach(k=>$(k).addEventListener('input',()=>{const im=imgs.get('wt');if(!im)return;im.text={title:$('tTitle').value,name:$('tName').value,body:$('tBody').value};clearTimeout(titleT);titleT=setTimeout(async()=>{
+ const r=await makeTitle(im.text);Object.assign(im,{data:r.data,thumb:r.thumb,pw:r.pw,ph:r.ph});if(im.tex){im.tex.dispose();im.tex=null}im.h=im.w*r.ph/r.pw;
+ pics.filter(p=>p.img==='wt').forEach(p=>{p.h=p.w*r.ph/r.pw;clampPic(p);rebuild(p)});aimSpots();renderTray();renderSel();idb('imgs','put',strip(im));save()},300)}));
+function applyLayout(L){pics=(L&&L.pics||[]).filter(p=>imgs.has(p.img));Object.assign(set,L&&L.set||{});Object.assign(lastStyle,L&&L.lastStyle||{});
+ $('oSnap').checked=set.snap;$('oLine').value=set.line;$('oFurn').checked=set.furn;furn.visible=set.furn;$('oEv').checked=set.ev!==false;ev.visible=set.ev!==false;$('oAim').checked=set.aim!==false;$('oLight').value=set.light??1;setFov(set.fov||70);set.eye=set.eye||160;$('oEye').value=set.eye;$('eyeV').textContent=set.eye+' cm';
+ groups.forEach(g=>picRoot.remove(g));groups.clear();sel=null;pics.forEach(p=>{clampPic(p);rebuild(p)});aimSpots();renderTray();renderSel();syncTitleUI()}
+const VERS=['bubu-v2','bubu-v3','bubu-v4','bubu-v5','bubu-v6'];
+(async()=>{if(window.__VIEW){await idb('kv','delete','variants');await loadPreset();goView(0);return}const pv=await idb('kv','get','preset');if(!VERS.includes(pv)){await loadPreset();initCloud();return}const all=await idb('imgs','getAll')||[];all.forEach(im=>imgs.set(im.id,im));const L=await idb('kv','get','layout');
+ if(pv!==VERS[VERS.length-1]&&L&&L.pics){try{const j=await(await fetch('bubu-terv.json')).json(),np=new Map(j.pics.map(p=>[p.id,p]));
+  for(const v of VERS.slice(VERS.indexOf(pv)+1)){const st=j.steps&&j.steps[v]||{};
+   for(const id of st.refresh||[]){const im=j.imgs.find(i=>i.id===id);if(!im)continue;im.data=await toData(await(await fetch(im.src)).blob());im.thumb=await thumbOf(im.data);imgs.set(id,im);await idb('imgs','put',strip(im))}
+   for(const id of st.dropImgs||[]){imgs.delete(id);await idb('imgs','delete',id)}
+   L.pics=L.pics.filter(p=>!(st.remove||[]).includes(p.id));for(const id of st.add||[])if(np.has(id)&&!L.pics.some(p=>p.id===id))L.pics.push({...np.get(id)});
+   for(const p of L.pics){const q=np.get(p.id);if(!q)continue;if((st.moved||[]).includes(p.id)){p.wall=q.wall;p.u=q.u;p.y=q.y}if((st.refresh||[]).includes(p.img)){p.w=q.w;p.h=q.h}}}
+  await idb('kv','put',L,'layout');await idb('kv','put',VERS[VERS.length-1],'preset')}catch(e){}}
+ applyLayout(L);await initVariants();initCloud()})();
+
+/* ---------- cloud save (the artifact's own store): the same plan on every computer ---------- */
+const SID=uid();let cloudRef=null,cloudReady=false,assetsNS=null,lastCloud=0,cloudBusy=false,cloudAgain=false,pushT;
+const srcFor=im=>im.src||(/^b\d\d$/.test(im.id)?`bubu/${im.id.slice(1)}.jpg`:/^m_/.test(im.id)?`bubu/${im.id}.jpg`:im.id==='o_lace'?'bubu/o_lace.png':null);
+const meta=im=>({id:im.id,name:im.name,src:srcFor(im),pw:im.pw,ph:im.ph,w:im.w,h:im.h,video:!!im.video,text:im.text||null,vsrc:im.vsrc||null,vasp:im.vasp||null,alpha:!!im.alpha});
+const hhmm=()=>new Date().toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});
+function setCloud(t,k){const e=$('cloudNote');e.textContent=t;e.dataset.k=k||''}
+function dataToBlob(d){const[h,b]=d.split(','),m=(h.match(/data:([^;]+)/)||[])[1]||'image/jpeg',bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:m})}
+async function uploadLocalImgs(){for(const im of imgs.values()){if(im.text||srcFor(im)||!im.data||!assetsNS)continue;const r=await assetsNS.upload(dataToBlob(im.data));im.src=r.url;await idb('imgs','put',strip(im))}}
+function cloudState(){if(variants)variants[variants.active]={pics:clonePics(pics)};return{v:1,sid:SID,at:Date.now(),imgs:[...imgs.values()].map(meta),pics:clonePics(pics),set:{...set},lastStyle:{...lastStyle},variants:variants?clonePics(variants):null}}
+function schedulePush(){if(!cloudReady)return;clearTimeout(pushT);pushT=setTimeout(pushCloud,1200)}
+async function pushCloud(){if(!cloudRef||!cloudReady)return;if(cloudBusy){cloudAgain=true;return}cloudBusy=true;setCloud('Mentés a felhőbe…');
+ try{await uploadLocalImgs();const st=cloudState();await cloudRef.set(st);lastCloud=st.at;await idb('kv','put',st.at,'cloudAt');setCloud('Felhőben mentve · '+hhmm()+' — bármelyik gépről ugyanez nyílik meg.','ok')}
+ catch(e){setCloud(e&&e.code==='quota_exceeded'?'A felhő tárhelye megtelt — a terv csak ebben a böngészőben mentődik.':'A felhőbe most nem sikerült menteni; ebben a böngészőben megvan, a következő változtatásnál újrapróbálom.','err')}
+ cloudBusy=false;if(cloudAgain){cloudAgain=false;pushCloud()}}
+async function applyCloud(d){const ids=new Set(d.imgs.map(m=>m.id));
+ for(const m of d.imgs){const old=imgs.get(m.id);
+  if(old&&(old.data||old.text)){const tChanged=m.text&&JSON.stringify(m.text)!==JSON.stringify(old.text);Object.assign(old,{name:m.name,w:m.w,h:m.h,src:m.src||old.src});
+   if(tChanged){old.text=m.text;Object.assign(old,await makeTitle(m.text));old.w=m.w;old.h=m.h;if(old.tex){old.tex.dispose();old.tex=null}}await idb('imgs','put',strip(old));continue}
+  const im={...m};try{if(im.text){Object.assign(im,await makeTitle(im.text));im.w=m.w;im.h=m.h}else if(im.src){im.data=await toData(await(await fetch(im.src)).blob());im.thumb=await thumbOf(im.data)}else continue}catch(e){continue}
+  imgs.set(im.id,im);await idb('imgs','put',strip(im))}
+ for(const id of[...imgs.keys()])if(!ids.has(id)){imgs.delete(id);await idb('imgs','delete',id)}
+ if(d.variants){variants=d.variants;await idb('kv','put',variants,'variants')}
+ applyLayout({pics:clonePics(d.pics||[]),set:d.set||{},lastStyle:d.lastStyle||{}});renderVariants();
+ await idb('kv','put',{pics,set,lastStyle},'layout');lastCloud=d.at;await idb('kv','put',d.at,'cloudAt');await idb('kv','put',d.at,'localAt')}
+async function initCloud(){if(!(window.claude&&window.claude.use)){setCloud(window.__OFF?'Offline változat: a terv ebben a böngészőben mentődik. Hazaérve: „Terv exportálása”, majd az online oldalon „Terv betöltése”.':'A terv ebben a böngészőben mentődik.');return}
+ setCloud('Kapcsolódás a felhőhöz…');let cdb=null;
+ try{assetsNS=await window.claude.use('assets')}catch(e){}
+ try{cdb=await window.claude.use('db')}catch(e){}
+ if(!cdb){setCloud('A felhő most nem érhető el — a terv ebben a böngészőben mentődik.','err');return}
+ cloudRef=cdb.doc('plans/main');const localAt=await idb('kv','get','localAt')||0,cloudAt=await idb('kv','get','cloudAt')||0;
+ const timer=setTimeout(()=>{if(!cloudReady)setCloud('A felhő még nem válaszol — addig ebben a böngészőben mentődik.','err')},10000);
+ cloudRef.onSnapshot(async snap=>{if(snap.metadata.fromCache)return;clearTimeout(timer);const d=snap.exists?snap.data():null;
+  if(!cloudReady){cloudReady=true;
+   if(!d||(cloudAt&&d.at===cloudAt&&localAt>cloudAt)){pushCloud();return}
+   if(d.at!==cloudAt){await applyCloud(d);toast('A legutóbb mentett terv betöltve a felhőből')}else lastCloud=d.at;
+   setCloud('Felhőben mentve — bármelyik gépről ugyanez nyílik meg.','ok');return}
+  if(snap.metadata.hasPendingWrites||!d||d.sid===SID||d.at<=lastCloud)return;
+  await applyCloud(d);setCloud('Frissítve egy másik gépről · '+hhmm(),'ok');toast('Frissítve egy másik gépről')},
+ e=>{clearTimeout(timer);setCloud('A felhő kapcsolat megszakadt — a terv ebben a böngészőben mentődik.','err')})}
+
+/* ---------- export / import / screenshot ---------- */
+let dl=null;(async()=>{try{if(window.claude&&window.claude.use)dl=await window.claude.use('downloads')}catch(e){}})();
+async function saveFile(filename,data){if(!dl){if(window.__OFF){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename;document.body.appendChild(a);a.click();a.remove();toast('Mentve: '+filename);return}toast('A letöltés ebben a nézetben nem érhető el.');return}try{await dl.save({filename,data});toast('Mentve: '+filename)}catch(e){if(e&&e.code!=='declined')toast('Nem sikerült menteni ('+(e&&e.code||'hiba')+').')}}
+$('bExp').onclick=()=>saveFile('heart-cherry-falterv.json',JSON.stringify({app:'hc-gallery-3d',v:1,imgs:[...imgs.values()].map(strip),pics,set,lastStyle,variants:variants?(variants[variants.active]={pics:clonePics(pics)},variants):null}));
+$('bImpBtn').onclick=()=>$('bImp').click();
+async function loadPlan(j){imgs.clear();await idb('imgs','clear');for(const im of j.imgs){imgs.set(im.id,im);await idb('imgs','put',strip(im))}if(j.variants){variants=j.variants;await idb('kv','put',variants,'variants')}applyLayout(j);if(j.variants)renderVariants();save()}
+$('bImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='hc-gallery-3d')throw 0;await loadPlan(j);toast('Terv betöltve: '+j.pics.length+' kép a falon')}catch(err){toast('Ez nem egy falterv-fájl.')}};
+const toData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+const thumbOf=src=>new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),s=120/Math.max(i.width,i.height);c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.8))};i.onerror=()=>r(src);i.src=src});
+async function makeTitle(t){try{await document.fonts.load('800 200px Archivo');await document.fonts.load('400 38px Archivo')}catch(e){}
+ const S=20,Wc=100*S,c=document.createElement('canvas'),g=c.getContext('2d'),F='Archivo, system-ui, sans-serif',lines=[];
+ g.font=`400 38px ${F}`;for(const para of String(t.body||'').split('\n')){let line='';for(const w of para.split(' ')){const tt=line?line+' '+w:w;if(g.measureText(tt).width>Wc&&line){lines.push(line);line=w}else line=tt}lines.push(line)}
+ g.font=`800 260px ${F}`;const ts=Math.min(260,260*Wc/Math.max(1,g.measureText(t.title||'').width));
+ const H=Math.ceil(ts*1.05+70+110+80+lines.length*58+10);c.width=Wc;c.height=H;g.fillStyle='#1d1a22';g.textBaseline='top';
+ g.font=`800 ${ts}px ${F}`;g.fillText(t.title||'',0,0);g.font=`500 100px ${F}`;g.fillText(t.name||'',0,ts*1.05+70);g.font=`400 38px ${F}`;lines.forEach((l,i)=>g.fillText(l,0,ts*1.05+70+110+80+i*58));
+ const data=c.toDataURL('image/png');return{data,thumb:data,pw:Wc,ph:H,h:100*H/Wc}}
+async function loadPreset(){const el=$('load2');el.style.display='grid';try{const j=await(await fetch('bubu-terv.json')).json();let n=0;
+ await Promise.all(j.imgs.map(async im=>{if(im.text){Object.assign(im,await makeTitle(im.text));im.w=100;el.textContent=`Képek betöltése… ${++n} / ${j.imgs.length}`;return}im.data=await toData(await(await fetch(im.src)).blob());im.thumb=await thumbOf(im.data);el.textContent=`Képek betöltése… ${++n} / ${j.imgs.length}`}));
+ await loadPlan(j);await idb('kv','put',VERS[VERS.length-1],'preset');await initVariants();window.__VIEW||toast('Bubu-terv: '+j.pics.length+' tétel a falakon')}catch(e){toast('A terv nem töltődött be.')}el.style.display='none'}
+$('bPreset').onclick=()=>{const b=$('bPreset');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Biztos? A mostani elrendezés lecserélődik';setTimeout(()=>{b.textContent='Bubu-terv visszaállítása';delete b.dataset.sure},3000);return}delete b.dataset.sure;b.textContent='Bubu-terv visszaállítása';(async()=>{await idb('kv','delete','variants');variants=null;loadPreset()})()};
+$('bShot').onclick=()=>{groups.forEach(g=>showSel(g,false));if(ghost)ghost.visible=false;renderer.render(scene,camera);
+ renderer.domElement.toBlob(b=>{select(sel);b&&saveFile('heart-cherry-nezet.jpg',b)},'image/jpeg',.92)};
+$('bClr').onclick=async()=>{const b=$('bClr');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Biztos? Minden kép és elhelyezés törlődik';setTimeout(()=>{b.textContent='Minden törlése';delete b.dataset.sure},3000);return}
+ imgs.clear();await idb('imgs','clear');applyLayout({set});save();b.textContent='Minden törlése';delete b.dataset.sure};
+
+/* ---------- minimap ---------- */
+const mini=$('mini'),mg=mini.getContext('2d'),MB={x0:-30,z0:-70,w:960,h:640};
+const mm=(x,z)=>[(x-MB.x0)/MB.w*mini.width,(z-MB.z0)/MB.h*mini.height];
+function drawMini(){const g=mg;g.clearRect(0,0,mini.width,mini.height);g.lineJoin='round';
+ g.beginPath();P.forEach(([x,z],i)=>{const[a,b]=mm(x,z);i?g.lineTo(a,b):g.moveTo(a,b)});g.closePath();g.fillStyle='#f3ead9';g.fill();
+ g.beginPath();UNDER.forEach(([x,z],i)=>{const[a,b]=mm(x,z);i?g.lineTo(a,b):g.moveTo(a,b)});g.closePath();g.fillStyle='#e2e2e2';g.fill();
+ g.fillStyle='#d8c3ef';{const[a,b]=mm(ST.x0,ST.z0),[c,d]=mm(ST.x1,ST.z1);g.fillRect(a,b,c-a,d-b)}
+ g.beginPath();P.forEach(([x,z],i)=>{const[a,b]=mm(x,z);i?g.lineTo(a,b):g.moveTo(a,b)});g.closePath();g.strokeStyle='#17131f';g.lineWidth=5;g.stroke();
+ {const[a,b]=mm(0,0),[c,d]=mm(0,294);g.strokeStyle='#7fa6c9';g.lineWidth=5;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}
+ g.setLineDash([6,5]);g.strokeStyle='#8a7aa0';g.lineWidth=2;{const[a,b]=mm(512,0),[c,d]=mm(512,522);g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}g.setLineDash([]);
+ for(const p of pics){const w=W[p.wall],ow=outer(p)[0],[x1,z1]=wp(w,p.u-ow/2),[x2,z2]=wp(w,p.u+ow/2),o=band(p)[0]?10:4;const[a,b]=mm(x1+w.n[0]*o,z1+w.n[1]*o),[c,d]=mm(x2+w.n[0]*o,z2+w.n[1]*o);g.strokeStyle=p.id===sel?'#7d3cf0':band(p)[0]?'#b08ad8':'#4b1d8f';g.lineWidth=band(p)[0]?3:6;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()}
+ const[px,pz]=mm(pl.x,pl.z),fx=-Math.sin(pl.yaw),fz=-Math.cos(pl.yaw);g.fillStyle='rgba(125,60,240,.18)';g.beginPath();g.moveTo(px,pz);const a0=Math.atan2(fz,fx),fov=.6;g.arc(px,pz,46,a0-fov,a0+fov);g.closePath();g.fill();
+ g.fillStyle=pl.f>100?'#c9a9ea':'#7d3cf0';g.beginPath();g.arc(px,pz,7,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
+mini.addEventListener('click',e=>{const r=mini.getBoundingClientRect(),x=MB.x0+(e.clientX-r.left)/r.width*MB.w,z=MB.z0+(e.clientY-r.top)/r.height*MB.h;
+ if(!inPoly(x,z)||(x>=ST.x0&&x<ST.x1&&z>=ST.z0&&z<=ST.z1))return;const[nx,nz]=push(x,z,pl.f);pl.x=nx;pl.z=nz;pl.f=pl.tf=pl.f>100&&nx>=512?MZ:0});
+
+/* ---------- loop ---------- */
+function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+const ro=new ResizeObserver(resize);ro.observe(view);resize();
+let last=performance.now();
+function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ let f=0,r=0;if(keys.has('KeyW')||keys.has('ArrowUp'))f++;if(keys.has('KeyS')||keys.has('ArrowDown'))f--;if(keys.has('KeyD'))r++;if(keys.has('KeyA'))r--;
+ if(keys.has('ArrowLeft'))pl.yaw+=dt*1.6;if(keys.has('ArrowRight'))pl.yaw-=dt*1.6;f-=joy[1];r+=joy[0];
+ if(f||r){const sp=(keys.has('ShiftLeft')||keys.has('ShiftRight')?300:140)*dt,m=Math.hypot(f,r)>1?Math.hypot(f,r):1,fx=-Math.sin(pl.yaw),fz=-Math.cos(pl.yaw);
+  move((fx*f+(-fz)*r)/m*sp,(fz*f+fx*r)/m*sp)}
+ if(pl.tf==null)pl.tf=pl.f;pl.f+=(pl.tf-pl.f)*Math.min(1,dt*12);
+ camera.position.set(pl.x/100,(pl.f+(set.eye||EYE))/100,pl.z/100);camera.rotation.set(pl.pitch,pl.yaw,0);
+ renderer.render(scene,camera);drawMini();requestAnimationFrame(tick)}
+aimSpots();renderTray();$('load').remove();requestAnimationFrame(tick);
+window.__hc={pl,get pics(){return pics},imgs,addFiles,addPic,goView,set,W,move,camera,groups,THREE};
+}
+</script>
+</body>
+</html>
