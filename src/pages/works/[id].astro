@@ -18,7 +18,7 @@ const images = [d.cover, ...d.gallery];
 ---
 
 <Base title={`${d.title} — David Szauder`} description={d.note} ogImage={d.cover}>
-  <article class="wrap project">
+  <article class:list={["wrap project", { "project--film": d.film }]}>
     <header class="proj-head rv">
       <span class="tag">{d.tag}</span>
       <h1>{d.title}</h1>
@@ -32,6 +32,16 @@ const images = [d.cover, ...d.gallery];
     </header>
 
     <div class="proj-body"><Content /></div>
+
+    {d.film && (
+      <figure class="proj-film rv">
+        <span class="aperture">
+          <video data-hls={d.film.hls} poster={d.film.poster.src} controls playsinline preload="none"
+                 aria-label={`${d.title}, film`}></video>
+        </span>
+        {d.film.caption && <figcaption>{d.film.caption}</figcaption>}
+      </figure>
+    )}
 
     <div class="plates">
       {images.map((img: any, i: number) => (
@@ -71,6 +81,8 @@ const images = [d.cover, ...d.gallery];
       <a href="/" class="back">&larr; All works</a>
     </nav>
   </article>
+  {d.film && <script is:inline src="/vendor/hls.light.min.js"></script>}
+  {d.film && <script is:inline src="/media/hls-player.js"></script>}
 </Base>
 
 <style is:global>
@@ -81,6 +93,23 @@ const images = [d.cover, ...d.gallery];
 .proj-note{font-family:var(--serif);font-style:italic;font-size:clamp(1.1rem,2vw,1.5rem);line-height:1.4;margin:22px 0 0;max-width:36ch}
 .proj-body{max-width:60ch;color:var(--dust);line-height:1.7;margin-bottom:clamp(30px,4vw,54px)}
 .proj-body p{margin:0 0 1.1em}
+/* works with a film: text on the left, the vertical film on the right */
+.project--film{padding-left:var(--gut);padding-right:var(--gut)}
+.project--film .specs{margin:clamp(26px,3vw,38px) 0 0;border-top:1px solid var(--hair)}
+.project--film .spec{display:grid;grid-template-columns:clamp(70px,8vw,100px) minmax(0,1fr);gap:18px;padding:12px 0;border-bottom:1px solid var(--hair)}
+.project--film .spec dt{font-family:var(--mono);font-size:.56rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dust);line-height:1.7rem}
+.project--film .spec dd{margin:0;font-size:.94rem;line-height:1.7rem}
+.project--film .from{color:var(--dust);line-height:1.6;margin:20px 0 0}
+.proj-film{margin:0 auto clamp(38px,5vw,68px);width:min(100%,calc(82vh * 9 / 16))}
+@media (min-width:900px){
+  .project--film{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);column-gap:clamp(28px,5vw,88px);grid-template-rows:auto 1fr}
+  .project--film>*{grid-column:1/-1}
+  .project--film>.proj-head,.project--film>.proj-body{grid-column:1}
+  .project--film>.proj-film{grid-column:2;grid-row:1/3;align-self:start}
+}
+.proj-film .aperture{display:block;aspect-ratio:9/16;background:#000}
+.proj-film video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.proj-film figcaption{margin-top:12px;font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;color:var(--dust);line-height:1.6}
 .plates{display:grid;gap:clamp(14px,2vw,30px)}
 .plate{margin:0}
 .plate .aperture img{aspect-ratio:3/2}

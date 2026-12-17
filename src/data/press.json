@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-11",
-  "count": 100,
+  "updated": "2026-12-17",
+  "count": 101,
   "items": [
     {
       "date": "2013-05-21",
@@ -1103,6 +1103,19 @@
       "project": "ngv-triennial",
       "confirmed": true,
       "note": "csak képaláírásban szerepel a neve"
+    },
+    {
+      "id": "skytg24-ambitiosa",
+      "date": "2026-12-17",
+      "outlet": "Sky TG24",
+      "lang": "it",
+      "country": "IT",
+      "type": "profile",
+      "title": "David Szauder, un nuovo Rinascimento tra arte e intelligenza artificiale",
+      "url": "https://tg24.sky.it/spettacolo/2026/12/17/david-szauder-l-ambitiosa",
+      "project": "slam",
+      "confirmed": true,
+      "author": "Elena Pomè"
     },
     {
       "id": "triennale-dreams",

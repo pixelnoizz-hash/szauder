@@ -99,6 +99,14 @@ by direct link; `/orbit` 301s to it.
   shows the iframe code with a copy button. Do not add X-Frame-Options / frame-ancestors
   headers for `/embed/*` or `/media/*`, or the embed breaks.
 
+## L’Ambitiosa (/works/l-ambitiosa, Dec 2026)
+
+The film shown in Milan (SLAM, Triennale Milano, 12 Dec 2026; music Alessandro Baldessari). Only
+the 72 s vertical short version is public here ("Sequence 05_7"); the full four-minute film is not.
+HLS in `public/media/ambitiosa/`, played by the shared `public/media/hls-player.js`. Any work can
+show a film through the optional `film:` field in its markdown. Photographs from Milan still to
+come: add them under `gallery:`.
+
 ## Private studio (/studio, Nov 2026)
 
 DAVID SZAUDER STUDIO — CORE (`/studio/`) and EDITOR (`/studio/editor.html`). Private: every

@@ -16,6 +16,9 @@ const works = defineCollection({
       order: z.number(),
       cover: image(),
       gallery: z.array(image()).default([]),
+      film: z                             // optional vertical film, shown above the images
+        .object({ hls: z.string(), poster: image(), caption: z.string().optional() })
+        .optional(),
       press: z
         .array(z.object({ outlet: z.string(), title: z.string(), url: z.string() }))
         .default([]),
