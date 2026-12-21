@@ -63,7 +63,7 @@ input[type=range]{width:100%;accent-color:var(--buzer);height:32px}
 <section><h2>Layout</h2><div class="sor" id="mintak"></div></section>
 <section><h2>Colours</h2><div class="sor" id="szinek"></div><input type="file" id="foto" accept="image/*" hidden></section>
 <section>
-<label class="cs">Density<input type="range" id="suru" min="0" max="100"></label>
+<label class="cs">Crowd<input type="range" id="suru" min="0" max="100"></label>
 <label class="cs">Legs<input type="range" id="lab" min="2" max="7" step="1"></label>
 <label class="cs">Speed<input type="range" id="tempo" min="40" max="220"></label>
 <label class="cs">Volume<input type="range" id="ero" min="5" max="100"></label>
@@ -229,21 +229,21 @@ function tervez(){
   const szabad=(x,y,a,b)=>{if(ab(x)+a>fx0-3||ab(y)+b>fy0-3)return 0;for(let v=-b;v<=b;v+=2)for(let u=-a;u<=a;u+=2)if(u*u/a/a+v*v/b/b<=1.05&&occ[oi(Math.round(x+u),Math.round(y+v))])return 0;return 1};
   const tesz=(g,x,y,th=0,tk=1,hz=4)=>{L.push(new Leny(g,x,y,th,tk));fog(x,y,g.szel+hz,g.fel+hz)};
   const negy=(g,x,y,f=1)=>{const s=[];for(const a of[-1,1])for(const b of[-1,1]){if(a<0&&x<1||b<0&&y<1)continue;s.push([a*x,b*y])}for(const[u,v]of s)tesz(g,u,v,f&&v>0?PI:0,u<0?-1:1)};
-  const d=st.suru/100;spand=0;
+  const d=st.suru/100,dd=d*d;spand=0;
   if(minta==='medalion'){const r=rr(50,60),q=faj(mn(r,fx0*.62));tesz(q,0,0);const hely=fy0-q.fel-10,g=faj(mn(34,hely/2.5,fx0*.4));if(hely>45)negy(g,0,q.fel+8+(hely)/2);spand=R()<.45?ri(22,34):0}
   else if(minta==='harom'){const r=mn(fx0*.56,fy0/3/1.55),g=faj(r),k=R()<.5?g:faj(r*.95),t=fy0*.655;tesz(g,0,0);tesz(k,0,-t,0);tesz(k,0,t,PI)}
   else if(minta==='gul'){const nx=pick([2,3]),dx=2*fx0/nx,f=pick(['nyolc','rombusz','hexa','rozetta','nyolc']),r=dx*(f==='hexa'||f==='rombusz'?.29:.36),ny=Math.floor(2*fy0/(r*(f==='hexa'||f==='rombusz'?3.7:2.9))),dy=2*fy0/ny,s0=ri(1,1e6),mk=c=>{const o=R;R=mul(s0);const g=faj(r,{f,fo:c});R=o;return g},jo=pal.acc.filter(c=>kulonb(c,pal.mezo)>80),gs=[mk(jo[0]),mk(jo[1]||pal.vil),mk(jo[2]||jo[0])],kk=faj(mn(12,dx*.13));
     for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)tesz(gs[(i+j)%gs.length],-fx0+dx*(i+.5),-fy0+dy*(j+.5),0,1,2);
-    for(let j=1;j<ny;j++)for(let i=1;i<nx;i++){const x=-fx0+dx*i,y=-fy0+dy*j;if(szabad(x,y,kk.szel,kk.fel))tesz(kk,x,y)}}
+    for(let j=1;j<ny;j++)for(let i=1;i<nx;i++){const x=-fx0+dx*i,y=-fy0+dy*j;if(d>.3&&szabad(x,y,kk.szel,kk.fel))tesz(kk,x,y)}}
   else if(minta==='boteh'){const nx=pick([4,5,6]),dx=2*fx0/nx,k=dx/22.5,ny=Math.floor(2*fy0/(35*k)),dy=2*fy0/ny,jo=pal.acc.filter(c=>kulonb(c,pal.mezo)>80).concat([pal.vil]),gs=jo.map(c=>fajBoteh(k*.94,c));
     for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)tesz(gs[(i+2*j)%gs.length],-fx0+dx*(i+.5),-fy0+dy*(j+.5),0,j%2?-1:1,0)}
   else{const nx=pick([3,4,5]),dx=2*fx0/nx,r=dx*.33,ny=Math.floor(2*fy0/(dx*.92)),dy=2*fy0/ny,f=pick(['csillag','rozetta','rak','nyolc','kereszt']),gs=[faj(r,{f}),faj(r,{f}),faj(r,{f})];
     for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)tesz(gs[(i+j)%3],-fx0+dx*(i+.5),-fy0+dy*(j+.5),0,1,1)}
   // közepes és apró kitöltők, négyes tükrözéssel
   const koz=[faj(rr(13,17),{f:'rak'}),fajBoteh(rr(.8,1.05)),fajKigyo(),faj(rr(9,11)),faj(rr(9,11),{f:'csillag'})].sort(()=>R()-.5);
-  if(minta==='medalion'||minta==='harom')for(const g of koz.concat(koz))for(let i=0,n=0;i<140*d+20&&n<1;i++){const x=ri(8,fx0),y=ri(6,fy0);if(szabad(x,y,g.szel,g.fel)&&x>g.szel+2&&y>g.fel+2){negy(g,x,y);n++}}
-  const pc=[fajPici(),fajPici(),fajPici(),fajPici()],mh=9-4*d;let db=0;
-  for(let i=0;i<2600&&db<16+34*d;i++){const x=ri(0,fx0),y=ri(0,fy0),g=pick(pc);if(x&&x<8||y&&y<8)continue;if(szabad(x,y,g.szel+1,g.fel+1)){for(const a of x?[-1,1]:[1])for(const b of y?[-1,1]:[1])tesz(g,a*x,b*y,0,1,mh-2);db++}}
+  if(minta==='medalion'||minta==='harom')for(const g of d<.15?[]:Array(Math.round(1+d*4)).fill(koz).flat())for(let i=0,n=0;i<200&&n<1;i++){const x=ri(8,fx0),y=ri(6,fy0);if(szabad(x,y,g.szel,g.fel)&&x>g.szel+2&&y>g.fel+2){negy(g,x,y);n++}}
+  const pc=[fajPici(),fajPici(),fajPici(),fajPici()],mh=16-14*d;let db=0;
+  for(let i=0;i<7000&&db<Math.round(140*dd);i++){const x=ri(0,fx0),y=ri(0,fy0),g=pick(pc);if(x&&x<8||y&&y<8)continue;if(szabad(x,y,g.szel+1,g.fel+1)){for(const a of x?[-1,1]:[1])for(const b of y?[-1,1]:[1])tesz(g,a*x,b*y,0,1,mh-2);db++}}
   const mezo=L.length;
   // szegély: körbemenő fríz
   const sD=lum(pal.szel)<62,oD=DK,oL=LG;if(sD){DK=pal.vil;LG=pal.acc.find(c=>lum(c)>90)||pal.vil}else{DK=pal.sot;LG=lum(pal.szel)>150?pal.vil:pal.vil}
@@ -433,7 +433,7 @@ function listak(){
   $('mintak').replaceChildren(...[['auto','Random'],...MIN].map(([k,n])=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',st.minta===k);b.onclick=()=>{st.minta=k;listak();szo()};return b}));
   const sz=[[-1,'Random'],...PAL.map((p,i)=>[i,p.nev,p])];if(st.sajat)sz.push([-2,'From photo',st.sajat]);
   $('szinek').replaceChildren(...sz.map(([k,n,p])=>{const b=document.createElement('button');b.className='szin';b.setAttribute('aria-pressed',st.szin===k);if(p){const i=document.createElement('i');for(const c of[p.mezo,p.szel,p.acc[0],p.acc[1]]){const s=document.createElement('b');s.style.background=`rgb(${c})`;i.append(s)}b.append(i)}b.append(n);b.onclick=()=>{st.szin=k;listak();szo()};return b}),(()=>{const b=document.createElement('button');b.textContent='Colours from a photo…';b.onclick=()=>$('foto').click();return b})())}
-for(const k of['suru','lab','tempo']){$(k).value=st[k];$(k).onchange=()=>{st[k]=+$(k).value;ment();if(k!=='tempo')szo()}}
+for(const k of['suru','lab','tempo']){$(k).value=st[k];$(k).onchange=()=>{st[k]=+$(k).value;ment();if(k!=='tempo')szo(st.mag)}}
 $('szamgo').onclick=()=>{const n=parseInt($('szam').value);if(n>0)szo(n%1e9)};
 $('foto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{
   const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=c.height=72;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,72,72);URL.revokeObjectURL(u);const d=x.getImageData(0,0,72,72).data,pt=[];for(let i=0;i<d.length;i+=4)pt.push([d[i],d[i+1],d[i+2]]);
