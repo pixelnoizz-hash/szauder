@@ -305,7 +305,7 @@ function gondol(dt){
   if(fazis==='ha'&&L.every(l=>l.alszik&&!l.arva)){fazis='al';hazaHang();gomb()}}
 /* ---------- WebGL ---------- */
 const cv=$('c'),gl=cv.getContext('webgl2',{antialias:false,preserveDrawingBuffer:true,alpha:false});
-if(!gl){document.body.textContent='This page needs a browser with WebGL2.';throw 0}
+if(!gl){const m=document.createElement('p');m.style.cssText='position:fixed;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center;color:var(--halk)';m.textContent='The carpet needs a browser with WebGL2 graphics. Try a recent Chrome, Safari or Firefox.';document.body.replaceChildren(m,$('jog'));throw 0}
 const VS='#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0,1);}';
 const HD=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;out vec4 o;uniform sampler2D D;uniform ivec2 G;
