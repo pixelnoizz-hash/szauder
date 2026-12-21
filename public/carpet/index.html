@@ -229,16 +229,16 @@ function tervez(){
   const szabad=(x,y,a,b)=>{if(ab(x)+a>fx0-3||ab(y)+b>fy0-3)return 0;for(let v=-b;v<=b;v+=2)for(let u=-a;u<=a;u+=2)if(u*u/a/a+v*v/b/b<=1.05&&occ[oi(Math.round(x+u),Math.round(y+v))])return 0;return 1};
   const tesz=(g,x,y,th=0,tk=1,hz=4)=>{L.push(new Leny(g,x,y,th,tk));fog(x,y,g.szel+hz,g.fel+hz)};
   const negy=(g,x,y,f=1)=>{const s=[];for(const a of[-1,1])for(const b of[-1,1]){if(a<0&&x<1||b<0&&y<1)continue;s.push([a*x,b*y])}for(const[u,v]of s)tesz(g,u,v,f&&v>0?PI:0,u<0?-1:1)};
-  const d=st.suru/100,dd=d*d;spand=0;
+  const d=st.suru/100,dd=d*d;spand=0;const ritk=(i,j,nx,ny)=>d>=.4?1:d>=.15?(i+j)%2===0||(nx%2===0&&(nx-1-i+j)%2===0)&&0:(j%3===1||ny-1-j===j)&&(i===nx>>1||nx%2===0&&i===nx/2-1)||(j%3===1&&(i===0||i===nx-1));
   if(minta==='medalion'){const r=rr(50,60),q=faj(mn(r,fx0*.62));tesz(q,0,0);const hely=fy0-q.fel-10,g=faj(mn(34,hely/2.5,fx0*.4));if(hely>45)negy(g,0,q.fel+8+(hely)/2);spand=R()<.45?ri(22,34):0}
   else if(minta==='harom'){const r=mn(fx0*.56,fy0/3/1.55),g=faj(r),k=R()<.5?g:faj(r*.95),t=fy0*.655;tesz(g,0,0);tesz(k,0,-t,0);tesz(k,0,t,PI)}
   else if(minta==='gul'){const nx=pick([2,3]),dx=2*fx0/nx,f=pick(['nyolc','rombusz','hexa','rozetta','nyolc']),r=dx*(f==='hexa'||f==='rombusz'?.29:.36),ny=Math.floor(2*fy0/(r*(f==='hexa'||f==='rombusz'?3.7:2.9))),dy=2*fy0/ny,s0=ri(1,1e6),mk=c=>{const o=R;R=mul(s0);const g=faj(r,{f,fo:c});R=o;return g},jo=pal.acc.filter(c=>kulonb(c,pal.mezo)>80),gs=[mk(jo[0]),mk(jo[1]||pal.vil),mk(jo[2]||jo[0])],kk=faj(mn(12,dx*.13));
-    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)tesz(gs[(i+j)%gs.length],-fx0+dx*(i+.5),-fy0+dy*(j+.5),0,1,2);
+    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)if(ritk(i,j,nx,ny))tesz(gs[(i+j)%gs.length],-fx0+dx*(i+.5),-fy0+dy*(j+.5),0,1,2);
     for(let j=1;j<ny;j++)for(let i=1;i<nx;i++){const x=-fx0+dx*i,y=-fy0+dy*j;if(d>.3&&szabad(x,y,kk.szel,kk.fel))tesz(kk,x,y)}}
   else if(minta==='boteh'){const nx=pick([4,5,6]),dx=2*fx0/nx,k=dx/22.5,ny=Math.floor(2*fy0/(35*k)),dy=2*fy0/ny,jo=pal.acc.filter(c=>kulonb(c,pal.mezo)>80).concat([pal.vil]),gs=jo.map(c=>fajBoteh(k*.94,c));
-    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)tesz(gs[(i+2*j)%gs.length],-fx0+dx*(i+.5),-fy0+dy*(j+.5),0,j%2?-1:1,0)}
+    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)if(ritk(i,j,nx,ny))tesz(gs[(i+2*j)%gs.length],-fx0+dx*(i+.5),-fy0+dy*(j+.5),0,j%2?-1:1,0)}
   else{const nx=pick([3,4,5]),dx=2*fx0/nx,r=dx*.33,ny=Math.floor(2*fy0/(dx*.92)),dy=2*fy0/ny,f=pick(['csillag','rozetta','rak','nyolc','kereszt']),gs=[faj(r,{f}),faj(r,{f}),faj(r,{f})];
-    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)tesz(gs[(i+j)%3],-fx0+dx*(i+.5),-fy0+dy*(j+.5),0,1,1)}
+    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)if(ritk(i,j,nx,ny))tesz(gs[(i+j)%3],-fx0+dx*(i+.5),-fy0+dy*(j+.5),0,1,1)}
   // közepes és apró kitöltők, négyes tükrözéssel
   const koz=[faj(rr(13,17),{f:'rak'}),fajBoteh(rr(.8,1.05)),fajKigyo(),faj(rr(9,11)),faj(rr(9,11),{f:'csillag'})].sort(()=>R()-.5);
   if(minta==='medalion'||minta==='harom')for(const g of d<.15?[]:Array(Math.round(1+d*4)).fill(koz).flat())for(let i=0,n=0;i<200&&n<1;i++){const x=ri(8,fx0),y=ri(6,fy0);if(szabad(x,y,g.szel,g.fel)&&x>g.szel+2&&y>g.fel+2){negy(g,x,y);n++}}
