@@ -376,7 +376,13 @@ function hangKeszit(){
     let l=0,h=0;for(let i=0;i<n;i++){l+=.09*(x[i]-l);h+=.012*(x[i]-h);x[i]=x[i]*.45+(l-h)*1.3}},1.1);
   ki_=ac.createGain();const c=ac.createDynamicsCompressor();c.threshold.value=-16;c.ratio.value=3;c.attack.value=.004;c.release.value=.18;ki_.connect(c).connect(ac.destination);ki_.veg=c;
   ter=ac.createConvolver();const ir=ac.createBuffer(2,Math.floor(sr*1.7),sr);for(let q=0;q<2;q++){const d=ir.getChannelData(q);let y=0;for(let i=0;i<d.length;i++){const v=z()*Math.exp(-i/sr/.33);y+=.45*(v-y);d[i]=y}}ter.buffer=ir;const tg=ac.createGain();tg.gain.value=.5;ter.connect(tg).connect(ki_)}
-function hangBe(){if(!hang)return;if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();hangKeszit()}ac.resume();ki_.gain.setTargetAtTime(st.ero/100,ac.currentTime,.08)}
+let nema=null;
+function iosHang(){ // iPhone: a némító kapcsoló a weboldal hangját is lenémítja, hacsak nem "lejátszásként" szól
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(nema)return;try{const n=4410,b=new DataView(new ArrayBuffer(44+n*2)),w=(o,t)=>{for(let i=0;i<t.length;i++)b.setUint8(o+i,t.charCodeAt(i))};
+    w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,44100,true);b.setUint32(28,88200,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);
+    nema=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));nema.loop=true;nema.setAttribute('playsinline','');nema.volume=.01;nema.play().catch(()=>{nema=null})}catch(e){}}
+function hangBe(){if(!hang)return;iosHang();if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();hangKeszit()}if(ac.state!=='running')ac.resume();ki_.gain.setTargetAtTime(st.ero/100,ac.currentTime,.08)}
 function szol(b,g,p=0,nedv=.3,kes=0,seb_=1){if(!hang||!ac||ac.state!=='running')return;const s=ac.createBufferSource(),v=ac.createGain(),t=ac.currentTime+.01+kes;s.buffer=b;s.playbackRate.value=seb_;v.gain.value=g;s.connect(v);let e=v;if(ac.createStereoPanner){e=ac.createStereoPanner();e.pan.value=mx(-1,mn(1,p));v.connect(e)}e.connect(ki_);const n=ac.createGain();n.gain.value=nedv;e.connect(n).connect(ter);s.start(t)}
 const hely=(x,y)=>{const Z=alapZ()*kam.z,u=(x-kam.x)*Z/cv.width*2,v=(y-kam.y)*Z/cv.height*2,o=mx(0,ab(u)-1,ab(v)-1);return[u*.8,Math.exp(-3*o)*mn(1.7,kam.z**.45)]};
 // ütemképletek, hogy a sok láb ne sistergés legyen, hanem ritmus
@@ -453,11 +459,11 @@ $('video').onclick=()=>{if(mr)return;const t=['video/mp4;codecs=avc1.640028','vi
   mr.start(1000);$('lap').hidden=true;$('rec').hidden=false;document.body.classList.add('tiszta');szo()};
 $('rec').onclick=()=>mr&&mr.stop();
 const hangJel=()=>{for(const b of[$('hang'),$('hg')])b.setAttribute('aria-pressed',!!hang)};
-const hangValt=()=>{hang=!hang;st.hang=hang?1:0;ment();hangJel();if(hang)hangBe();else if(ac)ki_.gain.setTargetAtTime(0,ac.currentTime,.05)};
+const hangValt=()=>{hang=!hang;st.hang=hang?1:0;ment();hangJel();if(hang)hangBe();else{if(ac)ki_.gain.setTargetAtTime(0,ac.currentTime,.05);nema&&nema.pause()}};
 $('hang').onclick=$('hg').onclick=hangValt;$('ero').value=st.ero;$('ero').oninput=()=>{st.ero=+$('ero').value;ment();hangBe()};hangJel();
 // a böngésző csak érintés után enged hangot
-const elso=e=>{if(!e.target.closest?.('#hg')&&e.target.id!=='hang')hangBe();if(ac&&ac.state==='running')for(const t of['pointerup','keydown'])removeEventListener(t,elso,true)};for(const t of['pointerup','keydown'])addEventListener(t,elso,true);
-document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():hang&&ac.resume()});
+const elso=e=>{if(!e.target.closest?.('#hg')&&e.target.id!=='hang')hangBe();if(ac&&ac.state==='running')for(const t of['pointerup','touchend','keydown'])removeEventListener(t,elso,true)};for(const t of['pointerup','touchend','keydown'])addEventListener(t,elso,true);
+document.addEventListener('visibilitychange',()=>{if(ac){if(document.hidden){ac.suspend();nema&&nema.pause()}else if(hang){ac.resume();nema&&nema.play().catch(()=>{})}}});
 addEventListener('resize',()=>{if(!felv)meret()});
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='n')$('uj').click();if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('fo').click()}});
 listak();meret();szo();requestAnimationFrame(kor);
