@@ -29,8 +29,10 @@ const PROJECT_ID = /^[A-Za-z0-9-]{8,64}$/;
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (!url.pathname.startsWith(API + '/')) return env.ASSETS.fetch(request);
+    const forFamily = url.pathname.startsWith(FAMILY + '/');
+    if (!forFamily && !url.pathname.startsWith(API + '/')) return env.ASSETS.fetch(request);
     try {
+      if (forFamily) return await family(request, env, url);
       const user = await accessUser(request, env);
       return await route(request, env, url, user);
     } catch (e) {
@@ -653,6 +655,7 @@ async function route(request, env, url, user) {
   if (method !== 'GET' && method !== 'HEAD') requireSameSite(request, url);
 
   if (path === '/status' && method === 'GET') return status(env, user);
+  if (path === '/csaladfa' || path.startsWith('/csaladfa/')) return familyAdmin(request, env, path.slice('/csaladfa'.length));
   if (path === '/auth/start' && method === 'GET') return authStart(env, url);
   if (path === '/auth/callback' && method === 'GET') return authCallback(env, url);
   if (path === '/auth/disconnect' && method === 'POST') return disconnect(env);
@@ -680,4 +683,64 @@ async function route(request, env, url, user) {
     if (dir && method === 'PUT') return putHashed(env, request, projectId, dir, decodeURIComponent(name));
   }
   fail(404, 'Unknown studio API route.');
+}
+
+// ---------- Family tree comments (/csaladfa/api/*, moderated in /studio/csaladfa/) ----------
+//
+// Names and texts are encrypted in the browser with a key derived from the family key, so this
+// code and KV only ever hold ciphertext. The same derivation yields a token that proves the
+// writer knows the family key; only its SHA-256 is stored here. New entries wait as
+// `fa:p:<id>` until the owner approves them behind Cloudflare Access, then move to `fa:a:<id>`.
+
+const FAMILY = '/csaladfa/api';
+const FAMILY_TOKEN_SHA = '45f111a40719d1e3728c36feb6b90a5d68f5feba26464609cc85c783d46d5d02';
+const FAMILY_ID = /^\d{13}-[a-f0-9]{16}$/;
+const B64 = /^[A-Za-z0-9+/]+={0,2}$/;
+
+async function familyList(env, prefix) {
+  const { keys } = await env.STUDIO_KV.list({ prefix, limit: 400 });
+  return (await Promise.all(keys.map(k => env.STUDIO_KV.get(k.name, 'json')))).filter(Boolean);
+}
+
+async function family(request, env, url) {
+  if (!env.STUDIO_KV) fail(503, 'Storage is not configured.', 'not_configured');
+  const token = request.headers.get('X-Family-Token') || '';
+  if (!/^[a-f0-9]{64}$/.test(token) || await sha256Hex(new TextEncoder().encode(token)) !== FAMILY_TOKEN_SHA) fail(403, 'Family key required.', 'family_key');
+  const path = url.pathname.slice(FAMILY.length);
+  if (path !== '/comments') fail(404, 'Not found.');
+  if (request.method === 'GET') return json({ comments: await familyList(env, 'fa:a:') });
+  if (request.method !== 'POST') fail(405, 'Method not allowed.');
+  const origin = request.headers.get('Origin');
+  if (origin && origin !== url.origin) fail(403, 'Cross-site request refused.', 'csrf');
+  const raw = await request.text();
+  if (raw.length > 24000) fail(413, 'Too long.', 'too_long');
+  let box;
+  try {
+    box = JSON.parse(raw).box;
+  } catch {}
+  if (typeof box !== 'string' || box.length < 40 || !B64.test(box)) fail(400, 'Invalid comment.');
+  const waiting = await env.STUDIO_KV.list({ prefix: 'fa:p:', limit: 300 });
+  if (waiting.keys.length >= 300) fail(429, 'Too many comments are waiting.', 'full');
+  const id = Date.now() + '-' + randomId().slice(0, 16);
+  await env.STUDIO_KV.put('fa:p:' + id, JSON.stringify({ id, box }));
+  return json({ ok: true, id }, 201);
+}
+
+async function familyAdmin(request, env, path) {
+  if (path === '' && request.method === 'GET') {
+    const [waiting, approved] = await Promise.all([familyList(env, 'fa:p:'), familyList(env, 'fa:a:')]);
+    return json({ pending: waiting.filter(c => !approved.some(a => a.id === c.id)), approved });
+  }
+  if (path !== '/decide' || request.method !== 'POST') fail(404, 'Not found.');
+  const { id, action, box } = await request.json().catch(() => ({}));
+  if (!FAMILY_ID.test(id || '')) fail(400, 'Invalid comment ID.');
+  if (action === 'approve') {
+    const item = await env.STUDIO_KV.get('fa:p:' + id, 'json') || await env.STUDIO_KV.get('fa:a:' + id, 'json');
+    if (!item) fail(404, 'This comment no longer exists.');
+    const next = typeof box === 'string' && box.length >= 40 && box.length <= 24000 && B64.test(box) ? box : item.box;
+    await env.STUDIO_KV.put('fa:a:' + id, JSON.stringify({ id, box: next }));
+  } else if (action === 'delete') await env.STUDIO_KV.delete('fa:a:' + id);
+  else fail(400, 'Unknown action.');
+  await env.STUDIO_KV.delete('fa:p:' + id);
+  return json({ ok: true });
 }

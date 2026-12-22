@@ -134,3 +134,12 @@ and `*.david-szauder.workers.dev/studio`, so there is no unprotected back door.
   is written last with a revision check (409 on a newer save from another device). A copy
   goes to `versions/` at most every 10 minutes. The browser draft (IndexedDB) stays as
   offline fallback and syncs when the connection returns.
+
+## Family tree comments (/csaladfa, Dec 2026)
+
+Visitors who hold the family key can add a comment to a person or a story. The browser derives an
+access token and an AES key from the family key (PBKDF2, salt `csaladfa-hozzaszolasok-v1`), so the
+Worker and KV only see ciphertext. `POST /csaladfa/api/comments` stores it as `fa:p:<id>`; nothing
+is shown until it is approved at `/studio/csaladfa/` (behind Cloudflare Access), which moves it to
+`fa:a:<id>`. If the family key changes, update `FAMILY_TOKEN_SHA` in `worker/index.js`; older
+comments then have to be re-encrypted. Never write the family key into this repo.

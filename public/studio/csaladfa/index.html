@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Családfa: hozzászólások</title>
+<style>
+body{margin:0;background:#14110d;color:#e9dfcb;font:17px/1.55 Georgia,serif}
+main{max-width:680px;margin:0 auto;padding:36px 18px 80px}
+h1{font-weight:400;font-size:32px;margin:0 0 4px}h2{font-weight:400;font-size:21px;margin:40px 0 6px}
+a{color:#e0a458}.s{color:#b8ab92}
+article{border-top:1px solid #3a3022;padding:18px 0}
+article b{font-weight:600}article .s{font-size:15px}
+article p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 14px}
+textarea,input{width:100%;box-sizing:border-box;font:inherit;color:inherit;background:#1e1912;border:1px solid #5a4c36;border-radius:6px;padding:10px 12px}
+textarea{min-height:150px;margin:8px 0 12px}
+button{font:inherit;font-size:16px;padding:9px 16px;border-radius:6px;border:1px solid #5a4c36;background:#1e1912;color:inherit;cursor:pointer;margin:0 8px 8px 0}
+button.ok{background:#c9a45c;border-color:#c9a45c;color:#14110d}button:disabled{opacity:.5}
+:focus-visible{outline:2px solid #e0a458;outline-offset:2px}form{display:none;margin:20px 0}form button{margin-top:10px}
+</style></head><body><main>
+<h1>Hozzászólások a családfához</h1><div class="s"><a href="/csaladfa/" id="tree">Vissza a családfához</a></div>
+<p id="m" role="status">Betöltöm…</p>
+<form id="f"><input id="k" aria-label="Családi kulcs" placeholder="Családi kulcs" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="ok">Megnyitás</button></form>
+<div id="out"></div></main>
+<script>
+const $=i=>document.getElementById(i),enc=new TextEncoder(),dec=new TextDecoder();
+const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s)},ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let aes,D={pending:[],approved:[]};
+const say=t=>$('m').textContent=t;
+async function open_(key){
+  say('Betöltöm…');$('f').style.display='none';
+  const b=await crypto.subtle.importKey('raw',enc.encode(key),'PBKDF2',false,['deriveBits']);
+  const r=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode('csaladfa-hozzaszolasok-v1'),iterations:400000,hash:'SHA-256'},b,512));
+  const token=[...r.slice(0,32)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  aes=await crypto.subtle.importKey('raw',r.slice(32),'AES-GCM',false,['encrypt','decrypt']);
+  let t;try{t=await fetch('/csaladfa/api/comments',{headers:{'X-Family-Token':token}})}catch(e){return say('Most nem érem el a szervert. Töltsd újra az oldalt egy kicsit később.')}
+  if(t.status===403){$('f').style.display='block';return say('Ez a kulcs nem jó. Írd be a családi kulcsot újra.')}
+  try{localStorage.setItem('fa-key',key);localStorage.setItem('fa-owner','1')}catch(e){}
+  $('tree').href='/csaladfa/#'+encodeURIComponent(key);load();
+}
+async function load(){
+  try{const r=await fetch('/studio/api/csaladfa');if(!r.ok)throw 0;const j=await r.json();
+    for(const g of ['pending','approved'])D[g]=(await Promise.all(j[g].map(async c=>{try{const u=ub(c.box);return{...JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},aes,u.slice(12)))),id:c.id}}catch(e){return{id:c.id,n:'Olvashatatlan',l:'?',x:'Ezt a hozzászólást más kulccsal írták.',t:+c.id.slice(0,13),bad:1}}}))).sort((a,b)=>b.t-a.t);
+    draw()}catch(e){say('A lista most nem tölthető be. Töltsd újra az oldalt, és ha kéri, jelentkezz be.')}
+}
+function draw(){
+  say(D.pending.length?D.pending.length+' hozzászólás vár rád.':'Nincs várakozó hozzászólás.');
+  const o=$('out');o.textContent='';
+  for(const [g,h] of [['pending','Jóváhagyásra vár'],['approved','Már látható']]){if(!D[g].length)continue;
+    const t=document.createElement('h2');t.textContent=h;o.append(t);D[g].forEach(c=>o.append(card(c,g)))}
+}
+function card(c,g){
+  const a=document.createElement('article'),b=document.createElement('b'),s=document.createElement('div'),p=document.createElement('p');
+  b.textContent=c.n;s.className='s';s.textContent=(c.k==='s'?'Történet: ':'')+c.l+', '+new Date(c.t).toLocaleString('hu-HU',{dateStyle:'long',timeStyle:'short'});p.textContent=c.x;a.append(b,s,p);
+  const bt=(t,f,k)=>{const x=document.createElement('button');x.textContent=t;if(k)x.className=k;x.onclick=()=>f(x);a.append(x);return x};
+  const act=async(action,box)=>{a.querySelectorAll('button').forEach(x=>x.disabled=true);
+    try{const r=await fetch('/studio/api/csaladfa/decide',{method:'POST',headers:{'content-type':'application/json','X-Studio-Request':'1'},body:JSON.stringify({id:c.id,action,box})});if(!r.ok)throw 0;
+      D.pending=D.pending.filter(x=>x!==c);D.approved=D.approved.filter(x=>x!==c);if(action==='approve')D.approved.unshift(c);draw()}
+    catch(e){a.querySelectorAll('button').forEach(x=>x.disabled=false);say('Nem sikerült elmenteni. Próbáld újra.')}};
+  if(g==='pending'&&!c.bad)bt('Jóváhagyom',()=>act('approve'),'ok');
+  if(!c.bad)bt('Javítok benne',x=>{const ta=document.createElement('textarea');ta.value=c.x;ta.setAttribute('aria-label','A hozzászólás szövege');p.replaceWith(ta);ta.focus();x.textContent='Mentem és megjelenítem';
+    x.onclick=async()=>{const y=ta.value.trim();if(!y)return ta.focus();const {id,bad,...rest}=c;rest.x=y;const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,enc.encode(JSON.stringify(rest)))),u=new Uint8Array(12+ct.length);u.set(iv);u.set(ct,12);c.x=y;act('approve',b64(u))}});
+  bt('Törlöm',x=>{x.textContent='Biztosan törlöm';x.onclick=()=>act('delete')});
+  return a;
+}
+$('f').onsubmit=e=>{e.preventDefault();const v=$('k').value.trim().toLowerCase();if(v)open_(v)};
+let k0=decodeURIComponent(location.hash.slice(1));if(k0)history.replaceState(null,'',location.pathname);
+try{k0=k0||localStorage.getItem('fa-key')||''}catch(e){}
+k0?open_(k0):($('f').style.display='block',say('Írd be a családi kulcsot, hogy el tudd olvasni a hozzászólásokat.'));
+</script></body></html>

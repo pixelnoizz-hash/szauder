@@ -16,7 +16,7 @@ async function open_(key){f.style.display='none';m.textContent='Megnyitás…';l
  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:d.slice(0,16),iterations:400000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['decrypt']);
  const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},k,d.slice(28));
  const h=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
- document.open();document.write(h);document.close()}catch(e){ask('Ez a kulcs nem nyitja. Ellenőrizd, és írd be újra.')}}
+ window.__fk=key;document.open();document.write(h);document.close()}catch(e){ask('Ez a kulcs nem nyitja. Ellenőrizd, és írd be újra.')}}
 f.onsubmit=e=>{e.preventDefault();const v=i.value.trim().toLowerCase();if(v)open_(v)};
 const h=decodeURIComponent(location.hash.slice(1));h?open_(h):ask('Írd be a családi kulcsot.');
 </script></body></html>
