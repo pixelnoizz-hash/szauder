@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Family</title>
+<style>html,body{margin:0;height:100%;background:#14110d;color:#e9dfcb;font:16px/1.5 Georgia,serif}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;box-sizing:border-box;text-align:center}
+h1{font-weight:400;margin:0;font-size:36px}p{margin:0;color:#b8ab92}form{display:none;gap:8px;flex-wrap:wrap;justify-content:center}
+input,button{font:inherit;padding:10px 14px;border-radius:4px;border:1px solid #5a4c36;background:#1e1912;color:inherit}button{background:#c9a45c;color:#14110d;border-color:#c9a45c;cursor:pointer}</style></head>
+<body><main><h1>Family</h1><p id="m" role="status">Opening…</p>
+<form id="f"><input id="k" aria-label="Key" placeholder="Family key" autocomplete="off" autocapitalize="none" spellcheck="false"><button>Open</button></form></main>
+<script>
+const m=document.getElementById('m'),f=document.getElementById('f'),i=document.getElementById('k');
+const ask=t=>{m.textContent=t;f.style.display='flex';i.focus()};
+async function open_(key){f.style.display='none';m.textContent='Opening…';let d;
+ try{const r=await fetch('fa.bin');if(!r.ok)throw 0;d=new Uint8Array(await r.arrayBuffer())}catch(e){return ask('The page cannot be loaded right now. Please try again later.')}
+ try{const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(key),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:d.slice(0,16),iterations:400000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['decrypt']);
+ const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},k,d.slice(28));
+ const h=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+ window.__fk=key;document.open();document.write(h);document.close()}catch(e){ask('This key does not open it. Please check it and try again.')}}
+f.onsubmit=e=>{e.preventDefault();const v=i.value.trim().toLowerCase();if(v)open_(v)};
+const h=decodeURIComponent(location.hash.slice(1));h?open_(h):ask('Please enter the family key.');
+</script></body></html>

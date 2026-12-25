@@ -5,3 +5,6 @@
 /csaladfa/*
   X-Robots-Tag: noindex, nofollow, noarchive, noimageindex
   Referrer-Policy: no-referrer
+/family/*
+  X-Robots-Tag: noindex, nofollow, noarchive, noimageindex
+  Referrer-Policy: no-referrer
