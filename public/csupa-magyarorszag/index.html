@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8">
+<title>Csupa Magyarország – David Szauder</title>
+<meta name="description" content="Világtérkép, amelyet valódi méretű Magyarországok raknak ki. Keresd meg, hány Kazincbarcika van a világon, és melyik világvárosra esik rá. David Szauder interaktív munkája.">
+<meta name="author" content="David Szauder">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://www.davidarielszauder.com/csupa-magyarorszag/">
+<link rel="alternate" hreflang="hu" href="https://www.davidarielszauder.com/csupa-magyarorszag/">
+<link rel="alternate" hreflang="en" href="https://www.davidarielszauder.com/nothing-but-hungary/">
+<link rel="alternate" hreflang="x-default" href="https://www.davidarielszauder.com/nothing-but-hungary/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b1c42'/%3E%3Cpath d='M3 19l4-6 6-1 5-4 6-1 5 3-4 5-2 6-7 2-6 2-5-3z' fill='%23dc2417' stroke='%23fffaf0' stroke-width='1.5'/%3E%3C/svg%3E" type="image/svg+xml">
+<meta name="theme-color" content="#0b1c42">
+<meta property="og:type" content="website"><meta property="og:site_name" content="David Szauder"><meta property="og:locale" content="hu_HU">
+<meta property="og:title" content="Csupa Magyarország"><meta property="og:description" content="Világtérkép, amelyet valódi méretű Magyarországok raknak ki. Keresd meg, hány Kazincbarcika van a világon, és melyik világvárosra esik rá. David Szauder interaktív munkája.">
+<meta property="og:url" content="https://www.davidarielszauder.com/csupa-magyarorszag/"><meta property="og:image" content="https://www.davidarielszauder.com/csupa-magyarorszag/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VisualArtwork", "name": "Csupa Magyarország", "description": "Világtérkép, amelyet valódi méretű Magyarországok raknak ki. Keresd meg, hány Kazincbarcika van a világon, és melyik világvárosra esik rá. David Szauder interaktív munkája.", "url": "https://www.davidarielszauder.com/csupa-magyarorszag/", "image": "https://www.davidarielszauder.com/csupa-magyarorszag/og.jpg", "artform": "Interaktív térkép", "dateCreated": "2026-12-27", "inLanguage": "hu", "creator": {"@type": "Person", "name": "David Szauder", "url": "https://www.davidarielszauder.com/"}, "copyrightHolder": {"@type": "Person", "name": "David Szauder"}, "copyrightYear": 2026}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@700&family=Cabin+Condensed:wght@400;600;700&display=swap">
+<style>
+/* Retro nyomat: sötétkék tenger, téglavörös, okker, türkiz, kék és krém darabok, sötétkék fugák, krém part. Egy paletta mindkét témában. */
+:root{color-scheme:light;--navy:#0b1c42;--cream:#f8ebca;--soft:#4a5570;--red:#c22a1c;--line:#d9c99f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--navy);color:var(--navy);font:17px/1.35 "Cabin Condensed","Arial Narrow",system-ui,sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid #dca23e;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}#map.drag{cursor:grabbing}
+header{position:fixed;top:12px;left:12px;max-width:min(420px,calc(100% - 82px));color:var(--cream);background:var(--navy);border:1.5px solid var(--cream);border-radius:12px;padding:9px 14px 10px;pointer-events:none}
+h1{margin:0;font:700 clamp(25px,4vw,36px)/1.15 Antonio,"Arial Narrow",sans-serif;text-transform:uppercase}
+header p{margin:3px 0 0;font-size:16px}
+#side{position:fixed;top:12px;right:12px;display:grid;background:var(--cream);border:1.5px solid var(--navy);border-radius:12px;padding:2px 0}
+#side button{width:44px;height:46px;font-size:27px;font-weight:700;line-height:1;display:grid;place-items:center}
+#side button+button{background:linear-gradient(var(--line),var(--line)) center top/26px 1px no-repeat}
+#side svg{width:23px;height:23px}
+@media(max-width:480px){h1{font-size:23px}header p{font-size:15px}header.min p{display:none}}
+</style>
+<canvas id="map" tabindex="0"></canvas>
+<header><h1 id="ttl">Csupa Magyarország</h1><p id="sub">Rakom ki a világot…</p></header>
+<div id="side">
+<button id="zin">+</button><button id="zout">−</button>
+<button id="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg></button>
+</div>
+<style>
+#dock{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(560px,calc(100% - 16px));background:var(--cream);border:1.5px solid var(--navy);border-radius:14px;padding:10px 12px 4px}
+#row{display:flex;justify-content:space-between;align-items:center}
+#borders{display:flex;align-items:center;gap:9px;min-height:44px;padding:0;text-align:left}
+#borders i{width:38px;height:22px;border-radius:11px;background:#a39a80;position:relative;transition:background .15s;flex:none}
+#borders i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--cream);transition:transform .15s}
+#borders[aria-checked=true] i{background:var(--red)}#borders[aria-checked=true] i::after{transform:translateX(16px)}
+#lang{display:flex}#lang a{width:44px;height:44px;display:grid;place-items:center;color:var(--soft);text-decoration:none}#jog{margin:0 0 5px;font-size:13px;color:var(--soft)}#jog a{color:inherit}#lang [aria-current]{color:var(--navy);font-weight:700;text-decoration:underline 2px var(--red);text-underline-offset:5px}
+#res{max-height:28vh;overflow-y:auto;overscroll-behavior:contain;margin-bottom:10px}
+#res .top{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+#res h2{margin:0;font-size:21px;line-height:1.1;font-weight:700;padding-top:4px}#res h2 b{color:var(--red);font:700 33px/1 Antonio,"Arial Narrow",sans-serif;margin-right:3px}
+#res p{margin:4px 0 8px;color:var(--soft)}
+#x{width:44px;height:44px;font-size:26px;flex:none;margin:-6px -8px 0 0}
+#res ul{list-style:none;margin:0;padding:0}
+#res li button{display:flex;width:100%;min-height:44px;align-items:center;gap:8px;text-align:left;border-top:1px solid var(--line);padding:4px 0}
+#res li b{font-weight:700}#res li span{color:var(--soft)}#res li em{margin-left:auto;font-style:normal;flex:none;font-variant-numeric:tabular-nums}
+form{position:relative;display:flex;gap:8px}
+#q{flex:1;height:46px;border:1.5px solid var(--navy);border-radius:10px;padding:0 12px;background:#fdf5df;font-size:18px;-webkit-appearance:none;appearance:none}#q::placeholder{color:#5b6377;opacity:1}
+form>button{height:46px;padding:0 18px;border-radius:10px;background:var(--navy);color:var(--cream);font-weight:700;font-size:18px}
+#sug{position:absolute;left:0;right:0;bottom:52px;background:#fdf5df;border:1.5px solid var(--navy);border-radius:10px;overflow:hidden;z-index:2}
+#sug button{display:flex;width:100%;min-height:44px;align-items:center;justify-content:space-between;padding:4px 12px;gap:8px}#sug button+button{border-top:1px solid var(--line)}#sug .on,#sug button:hover{background:#f0d99c}#sug span{color:var(--soft);font-size:15px}
+</style>
+<section id="dock">
+<div id="res" aria-live="polite" hidden></div>
+<form id="f" autocomplete="off"><div id="sug" hidden></div>
+<input id="q" type="search" enterkeyhint="search" autocorrect="off" spellcheck="false" placeholder="Település vagy világváros"><button id="go">Keresés</button></form>
+<div id="row"><button id="borders" role="switch" aria-checked="false"><i></i><span id="bl">Eredeti országhatárok</span></button><nav id="lang"><a href="/csupa-magyarorszag/" hreflang="hu" aria-label="Magyar" aria-current="page">HU</a><a href="/nothing-but-hungary/" hreflang="en" aria-label="English">EN</a></nav></div>
+<p id="jog">© 2026 <a href="https://www.davidarielszauder.com/">David Szauder</a> · Városok: <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) · Határok: Natural Earth</p>
+</section>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('map'),cx=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const COL=['#c9513b','#dba43f','#3f6f79','#3e5789','#ebd49c','#2b426d','#dc2417'],SEA='#0b1c42',EDGE='#0b1c42',WAT='#13295a',INK='#0b1c42',CREAM='#f8ebca',FONT='"Cabin Condensed","Arial Narrow",sans-serif';
+const L={
+ hu:{title:'Csupa Magyarország',load:'Rakom ki a világot…',sub:(n,a,b)=>`Valódi méretben ${n} fér el a szárazföldön. Itt ${a} egész és ${b} levágott darab rakja ki.`,ph:'Település vagy világváros',go:'Keresés',bord:'Eredeti országhatárok',
+  zin:'Nagyítás',zout:'Kicsinyítés',home:'Az egész világ',close:'Bezárás',map:'Világtérkép Magyarország-darabokból. Nyilakkal mozgatható, plusz és mínusz gombbal nagyítható.',
+  count:(n,c)=>`<b>${n}</b> ${c} van a világon`,one:'Csak az eredeti. Minden másolaton lelógott, és a szomszéd darab levágta.',on:(n,w,c)=>`Ebből ${n} világváros helyére esik, 20 km-en belül. ${w} most ${c}.`,none:'Egyik sem takar világvárost 20 km-en belül. A legközelebbiek:',
+  hit:'telitalálat',near:'közel, ',at:w=>w+' helyén ',is:c=>c+' áll',by:c=>c+' környéke van',edge:'magyar határszél van',around:c=>c+' környéke',empty:'Lakatlan magyar csücsök',real:'Ez az igazi Magyarország.',
+  was:(c,n)=>`Eredetileg ${c}, amelybe ${n} Magyarország fér.`,dist:(d,w)=>` ${d} km-re innen ${w} volt.`,sliver:' Ez egy betoldott szilánk két darab között.',cut:' Ezt a darabot le kellett vágni.',how:'hány van belőle?',town:'magyar település',
+  no:'Ilyet nem találok',nop:'Az ezer főnél nagyobb magyar települések és a világ nagyvárosai kereshetők.',fail:'A térképadat nem töltődött be. Töltsd újra az oldalt.'},
+ en:{title:'Nothing but Hungary',load:'Tiling the world…',sub:(n,a,b)=>`At true size, ${n} Hungaries fit on Earth’s land. This map uses ${a} whole and ${b} trimmed pieces.`,ph:'Town or world city',go:'Search',bord:'Real country borders',
+  zin:'Zoom in',zout:'Zoom out',home:'Whole world',close:'Close',map:'World map made of Hungary-shaped pieces. Move with the arrow keys, zoom with plus and minus.',
+  count:(n,c)=>`<b>${n}</b> ${c}${n=='1'?'':'s'} in the world`,one:'Only the original. On every copy it stuck out and the neighbouring piece cut it off.',on:(n,w,c)=>`${n==1?'One lands':n+' land'} within 20 km of a major city. ${w} is now ${c}.`,none:'None lands within 20 km of a major city. The closest:',
+  hit:'direct hit',near:'close, ',at:w=>'In place of '+w+': ',is:c=>c,by:c=>'the area of '+c,edge:'the Hungarian borderland',around:c=>'Near '+c,empty:'An empty corner of Hungary',real:'This is the real Hungary.',
+  was:(c,n)=>`Originally ${c}, which holds ${n} Hungaries.`,dist:(d,w)=>` ${w} used to be ${d} km from here.`,sliver:' This is a sliver filling the gap between two pieces.',cut:' This piece had to be trimmed.',how:'how many are there?',town:'Hungarian town',
+  no:'No match',nop:'You can search Hungarian towns above a thousand people and the world’s major cities.',fail:'The map data did not load. Please reload the page.'}};
+const lang='hu',S=L[lang];let redo=null;
+const nf=(n,d=0)=>n.toLocaleString(lang=='hu'?'hu-HU':'en-GB',{maximumFractionDigits:d}),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// nevek a választott nyelven
+const RN=new Intl.DisplayNames(['en'],{type:'region'}),XN={Koszovó:'Kosovo','Szomáliföld':'Somaliland','Észak-Ciprus':'Northern Cyprus'};
+const EN={'New York City':'New York','Genève':'Geneva','Köln':'Cologne','Fès':'Fez','İzmir':'Izmir','Nur-Sultan':'Astana','Antwerpen':'Antwerp','Sevilla':'Seville','Göteborg':'Gothenburg','Panamá':'Panama City','Thessaloníki':'Thessaloniki','Uzhgorod':'Uzhhorod','Ulan Bator':'Ulaanbaatar','Acapulco de Juárez':'Acapulco'};
+const reg=(a2,hu)=>{if(lang=='hu')return hu;try{return a2?RN.of(a2):XN[hu]||hu}catch{return hu}};
+const cty=k=>reg(k[5],k[0]),ctr=a2=>reg(a2,D.cc[a2]||''),wn=w=>{if(lang=='hu')return w[0];const n=w[1]||w[0];return EN[n]||n};
+let D,T=[],W=0,Hh=0,dpr=1,cam={x:0,y:0,z:1},intro=null,anim=null,dirty=true,borders=false,sel=null,pick=null,hits=[],low=null;
+
+/* ---- geometria ---- */
+function dec(s){ // varint-delta gyűrűk, 0,2 km-es rács
+  const b=atob(s);let p=0;const v=()=>{let n=0,k=0,c;do{c=b.charCodeAt(p++);n+=(c&127)*2**k;k+=7}while(c>127);return n%2?-(n+1)/2:n/2};
+  const u=()=>{let n=0,k=0,c;do{c=b.charCodeAt(p++);n+=(c&127)*2**k;k+=7}while(c>127);return n};
+  const z=v(),R=[];for(let i=0;i<z;i++){const n=v(),r=new Float32Array(n*2);let x=0,y=0;for(let j=0;j<n;j++){x+=v();y+=v();r[2*j]=x*.2;r[2*j+1]=y*.2}R.push(r)}return R}
+function path(R,to=new Path2D,dx=0,dy=0,skip=0){for(const r of R){let lx=1e9,ly=1e9,n=0;const m=r.length;
+  if(skip){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<m;i+=2){a=Math.min(a,r[i]);b=Math.max(b,r[i]);c=Math.min(c,r[i+1]);d=Math.max(d,r[i+1])}if(Math.max(b-a,d-c)<skip*1.5)continue}
+  for(let i=0;i<m;i+=2){const x=r[i],y=r[i+1];if(skip&&n&&Math.abs(x-lx)+Math.abs(y-ly)<skip)continue;n++?to.lineTo(x+dx,y+dy):to.moveTo(x+dx,y+dy);lx=x;ly=y}to.closePath()}return to}
+function inR(R,x,y){let c=false;for(const r of R)for(let i=0,j=r.length-2;i<r.length;j=i,i+=2)if((r[i+1]>y)!=(r[j+1]>y)&&x<(r[j]-r[i])*(y-r[i+1])/(r[j+1]-r[i+1])+r[i])c=!c;return c}
+const rings=t=>t.R||(t.R=dec(t.s));
+const tpath=t=>t.P||(t.P=path(rings(t)));
+// Equal Earth, területtartó: vissza hosszúságra és szélességre
+const E=6371.007;
+function ll(x,y){const M=Math.sqrt(3)/2,A=[1.340264,-.081106,.000893,.003796];x=(x+D.o[0])/E;y=-(y+D.o[1])/E;let l=y;for(let i=0;i<12;i++){const a=l*l,s=a*a*a;l-=(l*(A[0]+A[1]*a+s*(A[2]+A[3]*a))-y)/(A[0]+3*A[1]*a+s*(7*A[2]+9*A[3]*a))}
+  const a=l*l,s=a*a*a;return[M*x*(A[0]+3*A[1]*a+s*(7*A[2]+9*A[3]*a))/Math.cos(l)*180/Math.PI+11,Math.asin(Math.max(-1,Math.min(1,Math.sin(l)/M)))*180/Math.PI]}
+function km(a,b){const r=Math.PI/180,h=Math.sin((b[1]-a[1])*r/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin((b[0]-a[0])*r/2)**2;return 2*E*Math.asin(Math.sqrt(h))}
+// egy település (index) látszik-e az adott darabon
+function shows(t,k){if(t.v&&t.v[k])return t.v[k]==1;const c=D.hc[k];let r;
+  if(t.s===D.S)r=c.inS??(c.inS=near(t,c));else if(t.s===D.G)r=c.inG??(c.inG=near(t,c));else r=near(t,c);
+  (t.v||(t.v=new Uint8Array(D.hc.length)))[k]=r?1:2;return r}
+const near=(t,c)=>{const R=rings(t);return inR(R,c[2],c[3])||(t.org&&!t.l)};
+
+/* ---- rajz ---- */
+const lw=(z,k=1)=>k*Math.min(3.2,Math.max(.3,1.4*z**.32)); // képernyő-vastagság: távolról hajszál, közelről vonal
+const sx=x=>(x-cam.x)*cam.z+W/2,sy=y=>(y-cam.y)*cam.z+Hh/2,wx=x=>(x-W/2)/cam.z+cam.x,wy=y=>(y-Hh/2)/cam.z+cam.y;
+const at=(x,y,k=1)=>cx.setTransform(cam.z*dpr*k,0,0,cam.z*dpr*k,sx(x)*dpr,sy(y)*dpr);
+const vis=()=>{const a=wx(0)-300,b=wx(W)+300,c=wy(0)-170,d=wy(Hh)+170;return T.filter(t=>t.x>a&&t.x<b&&t.y>c&&t.y<d)};
+function draw(now){
+  cx.setTransform(1,0,0,1,0,0);cx.fillStyle=SEA;cx.fillRect(0,0,cv.width,cv.height);cx.lineJoin='round';
+  if(D.grid){at(0,0);cx.strokeStyle='#f8ebca40';cx.lineWidth=lw(cam.z,.55)/cam.z;cx.stroke(D.grid)}
+  const z=cam.z;let V=null;
+  if(intro){const e=now-intro;V=vis();
+    for(const t of V){const k=Math.min(1,Math.max(0,(e-250-t.d*.19)/420));if(!k&&!t.org)continue;const s=t.org?1:1-(1-k)**3*(1-2*k);
+      at(t.x,t.y,s);cx.fillStyle=t.c;const p=z<.3?t.Q||(t.Q=path(rings(t),new Path2D,0,0,9)):tpath(t);cx.fill(p);cx.strokeStyle=EDGE;cx.lineWidth=lw(z,.8)/z;cx.stroke(p)}
+  }else if(z<.13){at(0,0);if(!low){low=COL.map(()=>new Path2D);for(const t of T)path(rings(t),low[COL.indexOf(t.c)],t.x,t.y,5)}
+    low.forEach((p,i)=>{cx.fillStyle=COL[i];cx.fill(p);cx.strokeStyle=EDGE;cx.lineWidth=lw(z,.95)/z;cx.stroke(p);cx.globalAlpha=1});
+  }else{V=vis();for(const t of V){at(t.x,t.y);const p=tpath(t);cx.fillStyle=t.c;cx.fill(p);
+      if(z>.16){cx.save();if(t.s!==D.S)cx.clip(p,'nonzero');cx.fillStyle=WAT;cx.fill(D.balP);cx.strokeStyle=WAT;cx.globalAlpha=.65;cx.lineWidth=lw(z,.7)/z;cx.stroke(D.rivP);cx.globalAlpha=1;cx.restore()}
+      cx.strokeStyle=EDGE;cx.lineWidth=lw(z)/z;cx.stroke(p);cx.globalAlpha=1}}
+  if(!intro){at(0,0);cx.strokeStyle='#f8ebcacc';cx.lineWidth=lw(z,.7)/z;
+    if(z<.06)cx.stroke(D.coastL);else{const a=wx(0),b=wx(W),c=wy(0),d=wy(Hh);for(const m of D.coast)if(m.b[0]<b&&m.b[2]>a&&m.b[1]<d&&m.b[3]>c)cx.stroke(m.P)}}
+  if(D.grain){cx.setTransform(dpr/2,0,0,dpr/2,0,0);const s=512,ox=((-cam.x*z*2)%s+s)%s-s,oy=((-cam.y*z*2)%s+s)%s-s;cx.translate(ox,oy);cx.fillStyle=D.grain;cx.fillRect(0,0,W*2+s*2,Hh*2+s*2)}
+  if(D.org&&!borders){at(0,0);cx.strokeStyle='#fffaf0';cx.lineWidth=lw(z,2.1)/z;cx.stroke(tpath(D.org))} // az igazi
+  if(pick&&!intro){at(pick.x,pick.y);cx.strokeStyle='#fffaf0';cx.lineWidth=lw(z,2)/z;cx.stroke(tpath(pick))}
+  const boxes=[],put=(s,x,y,o={})=>{const f=o.f||13;if('letterSpacing' in cx)cx.letterSpacing=o.ls||'0px';cx.font=`${o.w||600} ${f}px ${FONT}`;const w=cx.measureText(s).width,X=o.mid?x-w/2:x+7;
+    if(X>W||X+w<0||y<-10||y>Hh+10)return false;const b=[X-6,y-f*.8,X+w+6,y+f*.8];if(!o.force&&boxes.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))return false;boxes.push(b);
+    cx.textBaseline='middle';cx.lineWidth=o.h||3;cx.strokeStyle=o.halo||INK;cx.strokeText(s,X,y);cx.fillStyle=o.c||CREAM;cx.fillText(s,X,y);return true};
+  const px=()=>cx.setTransform(dpr,0,0,dpr,0,0),dot=(x,y,r,c,s)=>{cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=c;cx.fill();if(s){cx.strokeStyle=s;cx.lineWidth=1;cx.stroke()}};
+  if(borders&&!intro){at(0,0);const a=wx(0),b=wx(W),c=wy(0),d=wy(Hh);
+        const go=(col,w)=>{cx.strokeStyle=col;cx.lineWidth=lw(z,w)/z;for(const m of D.mesh)if(m.b[0]<b&&m.b[2]>a&&m.b[1]<d&&m.b[3]>c)cx.stroke(m.P)};
+    go(INK,3.4);go('#fffaf0',1.6);
+    px();for(const k of D.cn){const n=cty(k);if(Math.sqrt(k[1])*z>n.length*7.5)put(n.toLocaleUpperCase(lang),sx(k[2]),sy(k[3]),{mid:1,f:Math.min(18,13+Math.sqrt(k[1])*z/140),w:700,c:'#fffaf0',ls:'1px',h:4})}}
+  if(intro)return;px();
+  // keresett település minden példánya
+  if(sel){const r=Math.min(5,Math.max(.9,5.2*z**.5));for(const h of hits)dot(sx(h.x),sy(h.y),r,'#fffaf0',z>.06?INK:0);
+    for(const m of sel.match.slice(0,z<.06?6:99)){const x=sx(m.h.x),y=sy(m.h.y);if(x<-50||x>W+50||y<-20||y>Hh+20)continue;dot(x,y,Math.min(6.5,Math.max(4,7*z**.3)),'#fffaf0',INK);put(z>.25?`${sel.c[0]} (${wn(m.w)})`:wn(m.w),x+3,y,{w:700,f:15,c:INK,halo:'#fffaf0',h:4})}}
+  if(pick&&pick.pt){const[x,y]=pick.pt;dot(sx(x),sy(y),4,'#fff',INK)}
+  if(z>.45||borders)for(const w of D.wc){const x=sx(w[6]),y=sy(w[7]);if(x<-9||y<-9||x>W+9||y>Hh+9)continue;if(z<.12||!w[8]&&z<.9||z<.3&&D.wc.indexOf(w)>70)continue;
+    if(put(wn(w),x,y,{w:700,f:14,c:INK,halo:'#fff3d6',h:3.5}))dot(x,y,3,'#fffaf0',INK)}
+  if(V&&z>.15){const min=z>5?0:z>3?3000:z>1.9?8000:z>1.1?2e4:z>.7?45e3:z>.36?95e3:1e6;
+    for(let k=0;k<D.hc.length&&D.hc[k][1]>=min;k++){const c=D.hc[k];for(const t of V){const X=sx(t.x+c[2]),Y=sy(t.y+c[3]);if(X<-80||Y<-9||X>W+9||Y>Hh+9)continue;if(!shows(t,k))continue;
+      const big=k==0;if(put(c[0],X,Y,{f:Math.min(big?16:14,(big?12:11.5)+z*1.5),w:big&&z>.4?700:600}))dot(X,Y,Math.min(big?3.6:2.6,1.7+z),CREAM,INK)}}}
+}
+const bbox=R=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const r of R)for(let i=0;i<r.length;i+=2){a=Math.min(a,r[i]);c=Math.max(c,r[i]);b=Math.min(b,r[i+1]);d=Math.max(d,r[i+1])}return[a,b,c,d]};
+function frame(now){
+  if(anim){const k=Math.min(1,(now-anim.t)/anim.ms),e=k<.5?4*k**3:1-(2-2*k)**3/2,a=anim.a,b=anim.b;cam.z=Math.exp(Math.log(a.z)*(1-e)+Math.log(b.z)*e-anim.dip*Math.sin(Math.PI*k));
+    const u=anim.zoomout?(1/cam.z-1/a.z)/((1/b.z-1/a.z)||1):e;cam.x=a.x+(b.x-a.x)*u;cam.y=a.y+(b.y-a.y)*u;if(k==1)anim=null;dirty=true}
+  if(intro){dirty=true;if(now-intro>250+D.far*.19+450){intro=null}}
+  if(vel){cam.x-=vel[0]/cam.z;cam.y-=vel[1]/cam.z;vel=[vel[0]*.93,vel[1]*.93];if(Math.hypot(...vel)<.3)vel=null;clamp();dirty=true}
+  if(dirty&&D){dirty=false;draw(now)}requestAnimationFrame(frame)}
+let vel=null;
+const minZ=()=>Math.min(W/35500,Hh/17500)*.92;
+function clamp(){cam.z=Math.min(40,Math.max(minZ(),cam.z));const b=D.bounds;cam.x=Math.min(b[2],Math.max(b[0],cam.x));cam.y=Math.min(b[3],Math.max(b[1],cam.y));dirty=true}
+function zoom(k,x=W/2,y=Hh/2){const a=wx(x),b=wy(y);cam.z*=k;clamp();cam.x=a-(x-W/2)/cam.z;cam.y=b-(y-Hh/2)/cam.z;clamp()}
+function fly(x,y,z,ms=1300){intro=null;vel=null;const off=$('dock').offsetHeight/2;const b={x,y:y+off/z,z};if(calm){cam=b;return clamp()}
+  const far=Math.hypot(x-cam.x,y-cam.y)*Math.min(cam.z,z)/Math.min(W,Hh);anim={t:performance.now(),ms,a:{...cam},b,dip:Math.min(2.6,Math.log(1+far)*.7)}}
+function size(){W=innerWidth;Hh=innerHeight;dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=Hh*dpr;dirty=true}
+addEventListener('resize',size);size();
+
+/* ---- mozgatás ---- */
+const ptr=new Map;let moved=0,last=null,tap=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);document.querySelector('header').classList.add('min');ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size==1)moved=0;else moved=99;vel=anim=null;last=[0,0,e.timeStamp];cv.classList.add('drag');$('sug').hidden=true;$('q').blur()});
+cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p||!D)return;const n=[e.clientX,e.clientY],dx=n[0]-p[0],dy=n[1]-p[1];
+  if(ptr.size==1){moved+=Math.hypot(dx,dy);cam.x-=dx/cam.z;cam.y-=dy/cam.z;last=[last[0]*.5+dx*.5,last[1]*.5+dy*.5,e.timeStamp];clamp()}
+  else{const o=[...ptr].find(q=>q[0]!=e.pointerId)[1],d0=Math.hypot(p[0]-o[0],p[1]-o[1]),d1=Math.hypot(n[0]-o[0],n[1]-o[1]);cam.x-=dx/2/cam.z;cam.y-=dy/2/cam.z;zoom(d1/(d0||1),(n[0]+o[0])/2,(n[1]+o[1])/2)}
+  ptr.set(e.pointerId,n)});
+const up=e=>{if(!ptr.delete(e.pointerId))return;if(!ptr.size){cv.classList.remove('drag');if(e.type=='pointerup'&&D){if(moved<8){const n=e.timeStamp;if(n-tap<320){zoom(2,e.clientX,e.clientY);tap=0}else{tap=n;touch(wx(e.clientX),wy(e.clientY))}}else if(moved<99999&&last&&e.timeStamp-last[2]<60&&!calm&&Math.hypot(last[0],last[1])>2)vel=[last[0],last[1]]}}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();if(!D)return;anim=vel=null;zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)*(e.deltaMode?20:1)),e.clientX,e.clientY)},{passive:false});
+cv.addEventListener('keydown',e=>{const s=80/cam.z,k={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];if(!D)return;if(k){cam.x+=k[0];cam.y+=k[1];clamp();e.preventDefault()}else if(e.key=='+')zoom(1.5);else if(e.key=='-')zoom(1/1.5)});
+$('zin').onclick=()=>D&&zoom(1.7);$('zout').onclick=()=>D&&zoom(1/1.7);
+$('home').onclick=()=>D&&fly((D.bounds[0]+D.bounds[2])/2,(D.bounds[1]+D.bounds[3])/2,Math.min(W/35500,(Hh-$('dock').offsetHeight)/17500));
+$('borders').onclick=e=>{borders=!borders;$('borders').setAttribute('aria-checked',borders);dirty=true};
+
+/* ---- keresés ---- */
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+function lev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!=b[j-1]));p=q}return p[b.length]}
+function find(s,n=5){const q=norm(s);if(!q)return[];const out=[];const score=(m,pop,o)=>{let r=m==q?0:m.startsWith(q)?1:m.includes(q)&&q.length>2?2:9;if(r==9&&q.length>3){const d=lev(q,m);if(d<=Math.max(1,Math.floor(q.length/4)))r=2+d}if(r<9)out.push({r:r-Math.log10(pop+1)/20,...o})};
+  D.hc.forEach((c,k)=>score(c.q,c[1]*20,{k,c}));D.wc.forEach(w=>{for(const m of w.q)score(m,w[8]?w[3]*3:w[3]/5,{w})});
+  const seen=new Set;return out.sort((a,b)=>a.r-b.r).filter(o=>{const i=o.c||o.w;return!seen.has(i)&&seen.add(i)}).slice(0,n)}
+function town(k,go=true){const c=D.hc[k];pick=null;hits=[];
+  for(const t of T)if(shows(t,k))hits.push({x:t.x+c[2],y:t.y+c[3],t});
+  const m=[];for(const w of D.wc){let b=null,bd=1e9;for(const h of hits){const d=Math.hypot(h.x-w[6],h.y-w[7]);if(d<bd){bd=d;b=h}}if(b&&bd<120)m.push({w,h:b,d:km(ll(b.x,b.y),[w[4],w[5]])})}
+  const on=m.filter(q=>q.d<=20).sort((a,b)=>b.w[8]-a.w[8]||(a.w[8]?D.wc.indexOf(a.w)-D.wc.indexOf(b.w):b.w[3]-a.w[3]));
+  const close=m.filter(q=>q.w[8]&&q.d>20).sort((a,b)=>a.d-b.d).slice(0,3);
+  sel={k,c,match:on};const rows=[...on.slice(0,14),...close];$('q').value=c[0];
+  redo=()=>town(k,false);
+  $('res').innerHTML=`<div class="top"><h2>${S.count(nf(hits.length),esc(c[0]))}</h2><button id="x" aria-label="${S.close}">×</button></div><p>${hits.length==1?S.one:on.length?S.on(on.length,esc(wn((on.find(q=>q.d<=12)||on[0]).w)),esc(c[0])):S.none}</p>`+(hits.length>1?'<ul>'+rows.map((q,i)=>`<li><button data-i="${i}"><b>${esc(wn(q.w))}</b><span>${esc(ctr(q.w[2]))}</span><em>${q.d<1?S.hit:(q.d<=20?'':S.near)+Math.round(q.d)+' km'}</em></button></li>`).join('')+'</ul>':'');
+  open();$('res').querySelectorAll('li button').forEach(b=>b.onclick=()=>{const q=rows[b.dataset.i];fly(q.h.x,q.h.y,1.6)});
+  if(go){if(hits.length==1)fly(hits[0].x,hits[0].y,1);else fly(4000,1500,Math.max(minZ(),W/(W<700?17000:33000)))}dirty=true}
+function open(){$('res').hidden=false;$('res').scrollTop=0;$('x').onclick=()=>{$('res').hidden=true;sel=pick=redo=null;hits=[];$('q').value='';dirty=true}}
+function tileAt(x,y){return T.filter(t=>Math.abs(t.x-x)<290&&Math.abs(t.y-y)<160).find(t=>inR(rings(t),x-t.x,y-t.y))}
+function nearest(x,y,min=0){let b=null,bd=1e9;for(const t of T){if(Math.abs(t.x-x)>400||Math.abs(t.y-y)>280)continue;D.hc.forEach((c,k)=>{if(c[1]<min)return;const d=Math.hypot(t.x+c[2]-x,t.y+c[3]-y);if(d<bd&&shows(t,k)){bd=d;b={k,c,x:t.x+c[2],y:t.y+c[3]}}});}if(b)b.d=km(ll(b.x,b.y),ll(x,y));return b}
+function place(x,y,w){const t=tileAt(x,y)||w&&T.slice().sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(!t){pick=null;dirty=true;return}
+  sel=null;hits=[];pick=t;t.pt=[x,y];const n=nearest(x,y),N=nearest(x,y,15000),cn=D.cn.find(k=>inR(k.R||(k.R=dec(k[4])),x,y))||w&&D.cn.find(k=>k[5]==w[2]);
+  let g=null;if(!w){const p=ll(x,y);for(const q of D.wc){const d=Math.hypot(q[6]-x,q[7]-y);if(d<150){const e=km(p,[q[4],q[5]]);if(!g||e<g.d)g={w:q,d:e}}}}
+  const r=cn&&cn[1]/D.area,li=[n,N&&(!n||N.k!=n.k)?N:null].filter(Boolean);
+  redo=()=>place(x,y,w);const cap=s=>s[0].toUpperCase()+s.slice(1);
+  $('res').innerHTML=`<div class="top"><h2>${w?esc(S.at(wn(w))+(n&&n.d<9?S.is(n.c[0]):n&&n.d<40?S.by(n.c[0]):S.edge)):esc(n&&n.d<40?(n.d>4?S.around(n.c[0]):n.c[0]):S.empty)}</h2><button id="x" aria-label="${S.close}">×</button></div><p>${t.org?S.real:cn?esc(S.was(cty(cn),nf(r,r>=10?0:r>=1?1:r<.01?4:2))):''}${g&&!t.org?esc(S.dist(Math.round(g.d),wn(g.w))):''}${t.l?S.sliver:t.w||t.org?'':S.cut}</p><ul>${li.map(q=>`<li><button data-k="${q.k}"><b>${esc(q.c[0])}</b><span>${S.how}</span><em>${Math.round(q.d)} km</em></button></li>`).join('')}</ul>`;
+  open();$('res').querySelectorAll('li button').forEach(b=>b.onclick=()=>town(+b.dataset.k));dirty=true}
+const touch=(x,y)=>place(x,y);
+function choose(o){document.querySelector('header').classList.add('min');$('sug').hidden=true;$('q').blur();if(o.c)town(o.k);else{$('q').value=wn(o.w);place(o.w[6],o.w[7],o.w);fly(o.w[6],o.w[7],1.5)}}
+let list=[],cur=-1;
+function suggest(){list=!D?[]:$('q').value.trim()?find($('q').value):['Kazincbarcika','Mátészalka','Debrecen','Győr','Budapest'].map(s=>find(s,1)[0]);cur=-1;const s=$('sug');s.hidden=!list.length;s.innerHTML=list.map((o,i)=>`<button type="button" data-i="${i}"><b>${esc(o.c?o.c[0]:wn(o.w))}</b><span>${o.c?S.town:esc(ctr(o.w[2]))}</span></button>`).join('');s.querySelectorAll('button').forEach(b=>b.onclick=()=>choose(list[b.dataset.i]))}
+$('q').addEventListener('input',suggest);$('q').addEventListener('focus',()=>{$('q').select();const v=$('q').value;if(!v||redo){$('q').value='';suggest();$('q').value=v;$('q').select()}});
+$('q').addEventListener('keydown',e=>{if(e.key=='Escape')$('sug').hidden=true;if((e.key=='ArrowDown'||e.key=='ArrowUp')&&list.length){e.preventDefault();cur=(cur+(e.key=='ArrowDown'?1:-1)+list.length)%list.length;[...$('sug').children].forEach((b,i)=>b.classList.toggle('on',i==cur))}});
+$('f').addEventListener('submit',e=>{e.preventDefault();if(!D)return;const o=cur>=0&&!$('sug').hidden?list[cur]:find($('q').value,1)[0];if(o)return choose(o);
+  if(!$('q').value.trim())return;$('sug').hidden=true;sel=pick=null;hits=[];$('res').innerHTML=`<div class="top"><h2>${S.no}</h2><button id="x" aria-label="${S.close}">×</button></div><p>${S.nop}</p>`;open();dirty=true});
+
+/* ---- nyelv ---- */
+function texts(){document.documentElement.lang=lang;$('ttl').textContent=S.title;$('q').placeholder=S.ph;$('q').setAttribute('aria-label',S.ph);$('go').textContent=S.go;$('bl').textContent=S.bord;cv.setAttribute('aria-label',S.map);
+  for(const i of['zin','zout','home'])$(i).setAttribute('aria-label',S[i]);
+  $('sub').textContent=D?S.sub(nf(Math.round(D.land/D.area)),nf(D.st.whole),nf(D.st.cut)):S.load;$('sug').hidden=true;dirty=true}
+texts();
+
+/* ---- indulás ---- */
+async function load(){const r=await fetch('/csupa-magyarorszag/terkep.json');if(!r.ok)throw 0;const rd=r.body.getReader(),parts=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$('sub').textContent=`${S.load} ${nf(n/1048576,1)} MB`}return JSON.parse(await new Blob(parts).text())}
+load().then(d=>{D=Object.assign({},...d);
+  D.hc.sort((a,b)=>b[1]-a[1]);D.hc.forEach(c=>c.q=norm(c[0]));D.wc.forEach(w=>w.q=[...new Set([norm(w[0]),norm(w[1])])].filter(Boolean));
+  const lines=s=>dec(s).map(r=>{const P=new Path2D;for(let i=0;i<r.length;i+=2)i?P.lineTo(r[i],r[i+1]):P.moveTo(r[i],r[i+1]);return{P,r,b:bbox([r])}});
+  D.mesh=lines(D.mesh);D.coast=lines(D.coast);D.coastL=new Path2D;
+  for(const{r,b}of D.coast){if(Math.max(b[2]-b[0],b[3]-b[1])<25)continue;let X=r[0],Y=r[1];D.coastL.moveTo(X,Y);for(let i=2;i<r.length;i+=2)if(i==r.length-2||Math.abs(r[i]-X)+Math.abs(r[i+1]-Y)>9)D.coastL.lineTo(X=r[i],Y=r[i+1])}
+  // 10 fokos hálózat (Equal Earth oda)
+  const fw=(lo,la)=>{const l=Math.asin(Math.sqrt(3)/2*Math.sin(la*Math.PI/180)),a=l*l,s=a*a*a;return[E*lo*Math.PI/180*Math.cos(l)/(Math.sqrt(3)/2*(1.340264-.243318*a+s*(.006251+.034164*a)))-D.o[0],-E*l*(1.340264-.081106*a+s*(.000893+.003796*a))-D.o[1]]};
+  D.grid=new Path2D;for(let o=-180;o<=180;o+=10)for(let a=-90;a<=90;a+=3)D.grid[a>-90?'lineTo':'moveTo'](...fw(o==-180||o==180?o:o-1,a));
+  for(let a=-90;a<=90;a+=10){D.grid.moveTo(...fw(-180,a));D.grid.lineTo(...fw(180,a))}
+  {const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),im=x.createImageData(512,512);let s=7;for(let i=0;i<im.data.length;i+=4){s=(s*1103515245+12345)&0x7fffffff;const v=(s>>16)%256;im.data[i]=im.data[i+1]=im.data[i+2]=v>127?255:0;im.data[i+3]=Math.abs(v-128)*.2}x.putImageData(im,0,0);D.grain=cx.createPattern(c,'repeat')}
+  D.balP=path(dec(D.bal));D.rivP=new Path2D;for(const l of D.riv)for(let i=0;i<l.length;i+=2)i?D.rivP.lineTo(l[i],l[i+1]):D.rivP.moveTo(l[i],l[i+1]);
+  const sh=[{s:D.S},{s:D.G}].map(o=>{o.R=dec(o.s);o.P=path(o.R);o.Q=path(o.R,new Path2D,0,0,9);return o});
+  T=D.t.map(([l,i,j,s,w])=>{const x=i*D.a[0]+j*D.b[0]+(l?D.s[0]:0),y=i*D.a[1]+j*D.b[1]+(l?D.s[1]:0),t={l,x,y,w,d:Math.hypot(x,y),c:COL[5],s:s||(l?D.G:D.S)};if(!s)Object.assign(t,{R:sh[l].R,P:sh[l].P,Q:sh[l].Q});if(!l&&!i&&!j){t.org=true;D.org=t}return t});
+  // színezés: véletlenszerű, de szomszédos darabok sosem egyformák
+  {const g=new Map,key=(i,j)=>i*1000+j,bag=[0,0,0,1,1,1,2,2,2,3,3,4,4];D.t.map((q,n)=>[q,T[n]]).filter(q=>!q[0][0]).sort((p,q)=>p[0][2]-q[0][2]||p[0][1]-q[0][1]).forEach(([[,i,j],t])=>{
+    const no=[[-1,0],[0,-1],[1,-1],[-1,-1]].map(d=>g.get(key(i+d[0],j+d[1])));let h=Math.abs(Math.imul(i*73856093^j*19349663,2654435761)>>>7),c;do{c=bag[h%bag.length];h=(h*31+17)%1000003}while(no.includes(c));g.set(key(i,j),c);t.c=COL[t.org?6:c]})}
+  D.far=Math.min(9000,Math.max(...T.map(t=>t.d)));for(const t of T)t.d=Math.min(t.d,9000);
+  texts();
+  const b={x:1500,y:1500,z:Math.max(minZ(),W/(W<700?14000:33000))};b.y+=$('dock').offsetHeight/2/b.z;
+  const start=s=>{if(s&&s.q){cam={...b};borders=!!s.b;$('borders').setAttribute('aria-checked',borders);const o=find(s.q,1)[0];if(o)choose(o)}
+    else{town(D.hc.findIndex(c=>c[0]=='Kazincbarcika'),false);b.y=1500+$('dock').offsetHeight/2/b.z;if(calm)cam=b;else{cam={x:0,y:$('dock').offsetHeight/2/(Math.min(W,900)/900),z:Math.min(W,900)/900};const n=performance.now();intro=n;anim={t:n+250,ms:2300,a:{...cam},b,dip:0,zoomout:1};}}dirty=true};
+  const h=window.claude?.hot;h?.snapshot?.(()=>({q:$('q').value,b:borders}));h?.ready?h.ready(start):start(h?.data);
+  document.fonts?.ready.then(()=>dirty=true);
+}).catch(e=>{console.error(e);$('sub').textContent=S.fail});
+requestAnimationFrame(frame);
+}
+</script></body></html>

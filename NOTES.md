@@ -143,3 +143,10 @@ Worker and KV only see ciphertext. `POST /csaladfa/api/comments` stores it as `f
 is shown until it is approved at `/studio/csaladfa/` (behind Cloudflare Access), which moves it to
 `fa:a:<id>`. If the family key changes, update `FAMILY_TOKEN_SHA` in `worker/index.js`; older
 comments then have to be re-encrypted. Never write the family key into this repo.
+
+## Csupa Magyarország / Nothing but Hungary (Dec 2026)
+
+Interactive world map tiled with true-size Hungary shapes (Equal Earth, equal-area). Two public, indexed
+addresses: `/csupa-magyarorszag/` (Hungarian) and `/nothing-but-hungary/` (English), linked with hreflang and
+the HU/EN switch. Not linked from the home page. Both load the same data file, `public/csupa-magyarorszag/terkep.json`.
+Cities are from GeoNames (CC BY 4.0): keep the credit line at the bottom of the panel.
