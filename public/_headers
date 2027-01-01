@@ -8,3 +8,7 @@
 /family/*
   X-Robots-Tag: noindex, nofollow, noarchive, noimageindex
   Referrer-Policy: no-referrer
+
+/anna-fotok/*
+  X-Robots-Tag: noindex, nofollow, noarchive, noimageindex
+  Referrer-Policy: no-referrer

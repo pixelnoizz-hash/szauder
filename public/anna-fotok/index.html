@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex"><meta name="referrer" content="no-referrer"><title>Fotók Annának</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#141414,#f2f0ec);--mut:light-dark(#66635f,#a29e98);--soft:light-dark(#eeece8,#1e1d1c)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 0 60px}header{padding:0 16px 24px}
+h1{margin:0 0 6px;font-size:32px;line-height:1.1}p{margin:0;color:var(--mut)}
+figure{margin:0 0 36px}figure img{display:block;width:100%;height:auto;background:var(--soft)}
+button{display:block;width:calc(100% - 32px);min-height:52px;margin:10px 16px 0;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font:600 17px system-ui,sans-serif;cursor:pointer}
+button[aria-busy=true]{opacity:.55}button.ready{background:#b01030;color:#fff}
+button:focus-visible{outline:3px solid #b01030;outline-offset:3px}
+</style></head>
+<body><main><header><h1>Fotók Annának</h1><p id="m" role="status">Megnyitás…</p></header><div id="g"></div></main>
+<script>
+const D=[[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2625],[3500,2625],[3500,2625],[3500,2333],[3500,2334],[3500,2333],[2333,3500],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2625],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2334],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2625],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[2625,3500],[3500,2333],[3500,2625],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2625],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2333],[3500,2334],[3500,2334],[3500,2334],[3500,2333],[3500,2333],[3500,2333]],m=document.getElementById('m'),g=document.getElementById('g');
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const pad=n=>String(n).padStart(3,'0');let K;
+async function get(n,s){const r=await fetch('k/'+pad(n)+'-'+s+'.bin');if(!r.ok)throw Error('net');
+ const b=new Uint8Array(await r.arrayBuffer());
+ return crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12)},K,b.subarray(12))}
+const files={};
+async function save(n,b){
+ if(b.getAttribute('aria-busy')==='true')return;
+ const label='Letöltés';
+ try{
+  if(!files[n]){b.setAttribute('aria-busy','true');b.textContent='Betöltés…';
+   files[n]=new File([await get(n,'l')],'egyutt-jobb-'+pad(n)+'.jpg',{type:'image/jpeg'});b.setAttribute('aria-busy','false')}
+  const f=files[n];
+  if(ios&&navigator.canShare&&navigator.canShare({files:[f]})){
+   try{await navigator.share({files:[f]})}
+   catch(e){if(e.name==='NotAllowedError'){b.textContent='Kész, koppints még egyszer';b.classList.add('ready');return}
+    if(e.name!=='AbortError')throw e}
+  }else{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+  b.textContent=label;b.classList.remove('ready');delete files[n];
+ }catch(e){b.setAttribute('aria-busy','false');b.classList.remove('ready');b.textContent='Nem sikerült, próbáld újra'}
+}
+async function show(img,n,t=0){try{const u=URL.createObjectURL(new Blob([await get(n,'s')],{type:'image/webp'}));img.src=u}
+ catch(e){if(t<3)setTimeout(()=>show(img,n,t+1),1500*(t+1));else img.alt=n+'. fotó: nem töltődött be'}}
+(async()=>{
+ try{const h=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/');
+  K=await crypto.subtle.importKey('raw',Uint8Array.from(atob(h),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);await get(1,'s')}
+ catch(e){m.textContent=e.message==='net'||e instanceof TypeError?'A fotók most nem töltődnek be. Próbáld újra később.':'Ez a link hiányos. Nyisd meg a teljes linket, amit kaptál.';return}
+ m.textContent=D.length+' kép. '+(ios?'Koppints a Letöltésre, majd válaszd a „Kép mentése” lehetőséget.':'A Letöltés gomb a nagy méretű képet menti le.')+' Fotó: Mayer András';
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);show(e.target,+e.target.dataset.n)}}),{rootMargin:'1200px 0px'});
+ D.forEach(([w,h],i)=>{const n=i+1,f=document.createElement('figure'),im=new Image(w,h),b=document.createElement('button');
+  im.alt=n+'. fotó';im.dataset.n=n;b.type='button';b.textContent='Letöltés';b.setAttribute('aria-label',n+'. fotó letöltése');
+  b.onclick=()=>save(n,b);f.append(im,b);g.append(f);io.observe(im)});
+})();
+</script></body></html>

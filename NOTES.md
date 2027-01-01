@@ -150,3 +150,9 @@ Interactive world map tiled with true-size Hungary shapes (Equal Earth, equal-ar
 addresses: `/csupa-magyarorszag/` (Hungarian) and `/nothing-but-hungary/` (English), linked with hreflang and
 the HU/EN switch. Not linked from the home page. Both load the same data file, `public/csupa-magyarorszag/terkep.json`.
 Cities are from GeoNames (CC BY 4.0): keep the credit line at the bottom of the panel.
+
+## Fotók Annának (/anna-fotok, Jan 2027)
+
+Hidden, unlisted, noindex page with 147 photographs (András Mayer) from the "Együtt jobb?" evening, each with its own
+download button. This repo is public and guests are recognisable, so the images in `public/anna-fotok/k/` are
+AES-GCM encrypted; the key is only in the link (after `#`). Never write the key into this repo.
