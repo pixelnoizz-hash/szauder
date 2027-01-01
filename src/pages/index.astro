@@ -119,6 +119,8 @@ const contexts = [
   'Oxford University Press',
 ];
 
+const NEWS = 'https://63b9bd25.sibforms.com/serve/MUIFAArq7eE6lIeQUnaKeh5NXw7pqSK3FgFrexkH8_x0EW5xZsizG22xOQneIhw-3aBkBQ5Pdn93NIN1al-3CGDQMxWhJtUwkjiZQyckqEJcLS5VuAzDM6OvZLODc88yDfcMXezEJjIrZs-JufvmhLS_ZdOzMVs-6vwtOvk887-UlBxU_m0_ThVatarQ1mGNbkBeopq3F-iyFwH2BA==';
+
 const routes = [
   { label: 'International enquiries', name: 'David Szauder Studio', value: 'davidszauderstudio@gmail.com', href: 'mailto:davidszauderstudio@gmail.com' },
   { label: 'Italian enquiries', name: 'Anna Pia Lorenzi', value: 'annapialorenzi@art-power.com', href: 'mailto:annapialorenzi@art-power.com' },
@@ -143,6 +145,18 @@ const routes = [
         <h1>David Szauder</h1>
         <p class="h-tagline">Builds complete visual universes.</p>
         <p class="h-lede">Artist and visual director working across image, moving image, stage, costume and space.</p>
+        {/* Newsletter: posts to the Brevo form "Website" (double opt-in, list "Website"). */}
+        <form class="h-news" id="news" action={NEWS} method="POST" target="news-sink" novalidate>
+          <label for="news-email">Letters from the studio, now and then.</label>
+          <div class="h-news-row">
+            <input id="news-email" type="email" name="EMAIL" autocomplete="email" inputmode="email" placeholder="Your email" required />
+            <button type="submit">Subscribe</button>
+          </div>
+          <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" aria-hidden="true" class="h-news-hp" />
+          <input type="hidden" name="locale" value="en" />
+          <p class="h-news-msg" role="status" aria-live="polite"></p>
+        </form>
+        <iframe name="news-sink" title="" hidden></iframe>
       </div>
     </section>
 
@@ -357,6 +371,28 @@ const routes = [
       }
     });
   </script>
+  <script>
+    const f = document.querySelector<HTMLFormElement>('#news');
+    if (f) {
+      const input = f.querySelector<HTMLInputElement>('input[type=email]')!;
+      const msg = f.querySelector<HTMLElement>('.h-news-msg')!;
+      const btn = f.querySelector<HTMLButtonElement>('button')!;
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!input.value.trim() || !input.checkValidity()) { msg.textContent = 'Please check the email address.'; input.focus(); return; }
+        btn.disabled = true; msg.textContent = '';
+        const done = () => { f.classList.add('is-done'); msg.textContent = 'Almost there. Open the email we just sent you and confirm.'; };
+        let ok = true;
+        try {
+          const r = await fetch(f.action + '?isAjax=1', { method: 'POST', body: new FormData(f) });
+          const j = await r.json().catch(() => null);
+          ok = j ? j.success !== false : r.ok;
+        } catch { f.submit(); /* no readable answer: send it into the hidden frame */ }
+        if (ok) done(); else msg.textContent = 'That did not go through. Please try again.';
+        btn.disabled = false;
+      });
+    }
+  </script>
 </Base>
 
 <!-- Every selector below is scoped to .home: nothing outside the homepage changes. -->
@@ -384,6 +420,20 @@ const routes = [
   margin:clamp(14px,1.6vw,22px) 0 0;max-width:22ch}
 .home .h-lede{font-size:clamp(1.0625rem,.95rem + .6vw,1.375rem);line-height:1.4;color:var(--dust);
   margin:clamp(20px,2.4vw,32px) 0 0;max-width:42ch}
+
+/* --- newsletter, in the hero --- */
+.home .h-news{margin:clamp(20px,2.4vw,30px) 0 0;max-width:460px}
+.home .h-news label{display:block;font-size:1rem;line-height:1.4;color:var(--bone);margin:0 0 10px}
+.home .h-news-row{display:flex;gap:0;border:1px solid var(--bone);background:rgba(14,12,14,.55)}
+.home .h-news input[type=email]{flex:1;min-width:0;background:transparent;border:0;color:var(--bone);font:400 1.0625rem/1.2 var(--sans);padding:15px 16px;border-radius:0;outline-offset:-3px}
+.home .h-news input[type=email]::placeholder{color:var(--bone);opacity:.72}
+.home .h-news button{border:0;border-radius:0;background:var(--bone);color:var(--void);font:500 1.0625rem/1.2 var(--sans);padding:15px 24px;cursor:pointer}
+.home .h-news button:hover{background:#fff}
+.home .h-news button[disabled]{opacity:.6;cursor:default}
+.home .h-news-hp{position:absolute;left:-9999px;width:1px;height:1px}
+.home .h-news-msg{margin:10px 0 0;min-height:1.4em;font-size:1rem;line-height:1.4;color:var(--bone)}
+.home .h-news.is-done label,.home .h-news.is-done .h-news-row{display:none}
+.home .h-news.is-done .h-news-msg{font-family:var(--serif);font-size:1.5rem;margin-top:0}
 
 /* --- current exhibition --- */
 .home .h-now{margin-top:clamp(76px,10vw,150px)}
