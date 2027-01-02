@@ -156,3 +156,8 @@ Cities are from GeoNames (CC BY 4.0): keep the credit line at the bottom of the 
 Hidden, unlisted, noindex page with 147 photographs (András Mayer) from the "Együtt jobb?" evening, each with its own
 download button. This repo is public and guests are recognisable, so the images in `public/anna-fotok/k/` are
 AES-GCM encrypted; the key is only in the link (after `#`). Never write the key into this repo.
+
+## D-Lux 8 zsebkalauz (/leica, Jan 2027)
+
+Hidden, unlisted, noindex one-screen phone guide (Hungarian) to the Leica D-Lux 8. Single static file:
+`public/leica/index.html`. No links to it from the site.
